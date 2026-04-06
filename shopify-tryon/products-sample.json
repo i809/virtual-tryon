@@ -1,0 +1,698 @@
+[
+  {
+    "id": 7891234567890,
+    "handle": "classic-cotton-tshirt",
+    "title": "Classic Cotton T-Shirt",
+    "price": "29.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/classic-tshirt-white.jpg",
+    "tryon_enabled": true,
+    "category": "top",
+    "description": "Premium 100% cotton t-shirt with relaxed fit",
+    "fabric": "100% Cotton",
+    "care": "Machine wash cold, tumble dry low",
+    "sizeChart": [
+      {
+        "size": "XS",
+        "chest": 86,
+        "waist": 76,
+        "hip": 86,
+        "shoulder": 42,
+        "length": 68,
+        "inseam": null
+      },
+      {
+        "size": "S",
+        "chest": 91,
+        "waist": 81,
+        "hip": 91,
+        "shoulder": 44,
+        "length": 70,
+        "inseam": null
+      },
+      {
+        "size": "M",
+        "chest": 96,
+        "waist": 86,
+        "hip": 96,
+        "shoulder": 46,
+        "length": 72,
+        "inseam": null
+      },
+      {
+        "size": "L",
+        "chest": 101,
+        "waist": 91,
+        "hip": 101,
+        "shoulder": 48,
+        "length": 74,
+        "inseam": null
+      },
+      {
+        "size": "XL",
+        "chest": 106,
+        "waist": 96,
+        "hip": 106,
+        "shoulder": 50,
+        "length": 76,
+        "inseam": null
+      },
+      {
+        "size": "2XL",
+        "chest": 111,
+        "waist": 101,
+        "hip": 111,
+        "shoulder": 52,
+        "length": 78,
+        "inseam": null
+      }
+    ],
+    "variants": [
+      {
+        "id": 1,
+        "size": "XS",
+        "color": "White",
+        "shopifyVariantId": 39876543210,
+        "sku": "TSH-WHT-XS",
+        "available": true,
+        "inventory": 45
+      },
+      {
+        "id": 2,
+        "size": "S",
+        "color": "White",
+        "shopifyVariantId": 39876543211,
+        "sku": "TSH-WHT-S",
+        "available": true,
+        "inventory": 120
+      },
+      {
+        "id": 3,
+        "size": "M",
+        "color": "White",
+        "shopifyVariantId": 39876543212,
+        "sku": "TSH-WHT-M",
+        "available": true,
+        "inventory": 200
+      },
+      {
+        "id": 4,
+        "size": "L",
+        "color": "White",
+        "shopifyVariantId": 39876543213,
+        "sku": "TSH-WHT-L",
+        "available": true,
+        "inventory": 150
+      },
+      {
+        "id": 5,
+        "size": "XL",
+        "color": "White",
+        "shopifyVariantId": 39876543214,
+        "sku": "TSH-WHT-XL",
+        "available": true,
+        "inventory": 80
+      },
+      {
+        "id": 6,
+        "size": "2XL",
+        "color": "White",
+        "shopifyVariantId": 39876543215,
+        "sku": "TSH-WHT-2XL",
+        "available": true,
+        "inventory": 30
+      }
+    ],
+    "styled_with": ["slim-fit-jeans", "denim-jacket"],
+    "tags": ["casual", "basics", "cotton", "everyday"],
+    "gender": "unisex"
+  },
+  {
+    "id": 7891234567891,
+    "handle": "slim-fit-jeans",
+    "title": "Slim Fit Denim Jeans",
+    "price": "79.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/slim-jeans-dark.jpg",
+    "tryon_enabled": true,
+    "category": "bottom",
+    "description": "Modern slim fit jeans with stretch for comfort",
+    "fabric": "98% Cotton, 2% Elastane",
+    "care": "Machine wash cold, hang dry",
+    "sizeChart": [
+      {
+        "size": "28",
+        "chest": null,
+        "waist": 71,
+        "hip": 88,
+        "shoulder": null,
+        "length": 106,
+        "inseam": 81
+      },
+      {
+        "size": "30",
+        "chest": null,
+        "waist": 76,
+        "hip": 93,
+        "shoulder": null,
+        "length": 107,
+        "inseam": 81
+      },
+      {
+        "size": "32",
+        "chest": null,
+        "waist": 81,
+        "hip": 98,
+        "shoulder": null,
+        "length": 108,
+        "inseam": 82
+      },
+      {
+        "size": "34",
+        "chest": null,
+        "waist": 86,
+        "hip": 103,
+        "shoulder": null,
+        "length": 109,
+        "inseam": 82
+      },
+      {
+        "size": "36",
+        "chest": null,
+        "waist": 91,
+        "hip": 108,
+        "shoulder": null,
+        "length": 110,
+        "inseam": 83
+      },
+      {
+        "size": "38",
+        "chest": null,
+        "waist": 96,
+        "hip": 113,
+        "shoulder": null,
+        "length": 111,
+        "inseam": 83
+      }
+    ],
+    "variants": [
+      {
+        "id": 7,
+        "size": "28",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543216,
+        "sku": "JNS-DRK-28",
+        "available": true,
+        "inventory": 60
+      },
+      {
+        "id": 8,
+        "size": "30",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543217,
+        "sku": "JNS-DRK-30",
+        "available": true,
+        "inventory": 100
+      },
+      {
+        "id": 9,
+        "size": "32",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543218,
+        "sku": "JNS-DRK-32",
+        "available": true,
+        "inventory": 150
+      },
+      {
+        "id": 10,
+        "size": "34",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543219,
+        "sku": "JNS-DRK-34",
+        "available": true,
+        "inventory": 120
+      },
+      {
+        "id": 11,
+        "size": "36",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543220,
+        "sku": "JNS-DRK-36",
+        "available": true,
+        "inventory": 70
+      },
+      {
+        "id": 12,
+        "size": "38",
+        "color": "Dark Wash",
+        "shopifyVariantId": 39876543221,
+        "sku": "JNS-DRK-38",
+        "available": true,
+        "inventory": 40
+      }
+    ],
+    "styled_with": ["classic-cotton-tshirt", "leather-belt"],
+    "tags": ["denim", "slim-fit", "casual", "stretch"],
+    "gender": "male"
+  },
+  {
+    "id": 7891234567892,
+    "handle": "denim-jacket",
+    "title": "Classic Denim Jacket",
+    "price": "89.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/denim-jacket-blue.jpg",
+    "tryon_enabled": true,
+    "category": "outerwear",
+    "description": "Timeless denim jacket with authentic vintage wash",
+    "fabric": "100% Cotton Denim",
+    "care": "Machine wash cold, tumble dry low",
+    "sizeChart": [
+      {
+        "size": "XS",
+        "chest": 92,
+        "waist": 88,
+        "hip": 92,
+        "shoulder": 44,
+        "length": 60,
+        "inseam": null
+      },
+      {
+        "size": "S",
+        "chest": 97,
+        "waist": 93,
+        "hip": 97,
+        "shoulder": 46,
+        "length": 62,
+        "inseam": null
+      },
+      {
+        "size": "M",
+        "chest": 102,
+        "waist": 98,
+        "hip": 102,
+        "shoulder": 48,
+        "length": 64,
+        "inseam": null
+      },
+      {
+        "size": "L",
+        "chest": 107,
+        "waist": 103,
+        "hip": 107,
+        "shoulder": 50,
+        "length": 66,
+        "inseam": null
+      },
+      {
+        "size": "XL",
+        "chest": 112,
+        "waist": 108,
+        "hip": 112,
+        "shoulder": 52,
+        "length": 68,
+        "inseam": null
+      }
+    ],
+    "variants": [
+      {
+        "id": 13,
+        "size": "XS",
+        "color": "Medium Wash",
+        "shopifyVariantId": 39876543222,
+        "sku": "JKT-DNM-XS",
+        "available": true,
+        "inventory": 25
+      },
+      {
+        "id": 14,
+        "size": "S",
+        "color": "Medium Wash",
+        "shopifyVariantId": 39876543223,
+        "sku": "JKT-DNM-S",
+        "available": true,
+        "inventory": 50
+      },
+      {
+        "id": 15,
+        "size": "M",
+        "color": "Medium Wash",
+        "shopifyVariantId": 39876543224,
+        "sku": "JKT-DNM-M",
+        "available": true,
+        "inventory": 80
+      },
+      {
+        "id": 16,
+        "size": "L",
+        "color": "Medium Wash",
+        "shopifyVariantId": 39876543225,
+        "sku": "JKT-DNM-L",
+        "available": true,
+        "inventory": 60
+      },
+      {
+        "id": 17,
+        "size": "XL",
+        "color": "Medium Wash",
+        "shopifyVariantId": 39876543226,
+        "sku": "JKT-DNM-XL",
+        "available": true,
+        "inventory": 30
+      }
+    ],
+    "styled_with": ["classic-cotton-tshirt", "slim-fit-jeans"],
+    "tags": ["denim", "jacket", "outerwear", "vintage"],
+    "gender": "unisex"
+  },
+  {
+    "id": 7891234567893,
+    "handle": "summer-floral-dress",
+    "title": "Summer Floral Maxi Dress",
+    "price": "69.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/floral-dress.jpg",
+    "tryon_enabled": true,
+    "category": "single-piece",
+    "description": "Flowing maxi dress with vibrant floral print",
+    "fabric": "100% Rayon",
+    "care": "Hand wash cold, hang dry",
+    "sizeChart": [
+      {
+        "size": "XS",
+        "chest": 84,
+        "waist": 68,
+        "hip": 92,
+        "shoulder": 36,
+        "length": 140,
+        "inseam": null
+      },
+      {
+        "size": "S",
+        "chest": 88,
+        "waist": 72,
+        "hip": 96,
+        "shoulder": 38,
+        "length": 142,
+        "inseam": null
+      },
+      {
+        "size": "M",
+        "chest": 92,
+        "waist": 76,
+        "hip": 100,
+        "shoulder": 40,
+        "length": 144,
+        "inseam": null
+      },
+      {
+        "size": "L",
+        "chest": 96,
+        "waist": 80,
+        "hip": 104,
+        "shoulder": 42,
+        "length": 146,
+        "inseam": null
+      },
+      {
+        "size": "XL",
+        "chest": 100,
+        "waist": 84,
+        "hip": 108,
+        "shoulder": 44,
+        "length": 148,
+        "inseam": null
+      }
+    ],
+    "variants": [
+      {
+        "id": 18,
+        "size": "XS",
+        "color": "Floral Multi",
+        "shopifyVariantId": 39876543227,
+        "sku": "DRS-FLR-XS",
+        "available": true,
+        "inventory": 35
+      },
+      {
+        "id": 19,
+        "size": "S",
+        "color": "Floral Multi",
+        "shopifyVariantId": 39876543228,
+        "sku": "DRS-FLR-S",
+        "available": true,
+        "inventory": 70
+      },
+      {
+        "id": 20,
+        "size": "M",
+        "color": "Floral Multi",
+        "shopifyVariantId": 39876543229,
+        "sku": "DRS-FLR-M",
+        "available": true,
+        "inventory": 90
+      },
+      {
+        "id": 21,
+        "size": "L",
+        "color": "Floral Multi",
+        "shopifyVariantId": 39876543230,
+        "sku": "DRS-FLR-L",
+        "available": true,
+        "inventory": 65
+      },
+      {
+        "id": 22,
+        "size": "XL",
+        "color": "Floral Multi",
+        "shopifyVariantId": 39876543231,
+        "sku": "DRS-FLR-XL",
+        "available": true,
+        "inventory": 40
+      }
+    ],
+    "styled_with": [],
+    "tags": ["dress", "maxi", "floral", "summer", "vacation"],
+    "gender": "female"
+  },
+  {
+    "id": 7891234567894,
+    "handle": "athletic-hoodie",
+    "title": "Performance Athletic Hoodie",
+    "price": "59.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/athletic-hoodie-gray.jpg",
+    "tryon_enabled": true,
+    "category": "top",
+    "description": "Moisture-wicking hoodie with four-way stretch",
+    "fabric": "88% Polyester, 12% Spandex",
+    "care": "Machine wash cold, tumble dry low",
+    "sizeChart": [
+      {
+        "size": "S",
+        "chest": 94,
+        "waist": 84,
+        "hip": 94,
+        "shoulder": 45,
+        "length": 70,
+        "inseam": null
+      },
+      {
+        "size": "M",
+        "chest": 99,
+        "waist": 89,
+        "hip": 99,
+        "shoulder": 47,
+        "length": 72,
+        "inseam": null
+      },
+      {
+        "size": "L",
+        "chest": 104,
+        "waist": 94,
+        "hip": 104,
+        "shoulder": 49,
+        "length": 74,
+        "inseam": null
+      },
+      {
+        "size": "XL",
+        "chest": 109,
+        "waist": 99,
+        "hip": 109,
+        "shoulder": 51,
+        "length": 76,
+        "inseam": null
+      },
+      {
+        "size": "2XL",
+        "chest": 114,
+        "waist": 104,
+        "hip": 114,
+        "shoulder": 53,
+        "length": 78,
+        "inseam": null
+      }
+    ],
+    "variants": [
+      {
+        "id": 23,
+        "size": "S",
+        "color": "Heather Gray",
+        "shopifyVariantId": 39876543232,
+        "sku": "HDY-GRY-S",
+        "available": true,
+        "inventory": 55
+      },
+      {
+        "id": 24,
+        "size": "M",
+        "color": "Heather Gray",
+        "shopifyVariantId": 39876543233,
+        "sku": "HDY-GRY-M",
+        "available": true,
+        "inventory": 110
+      },
+      {
+        "id": 25,
+        "size": "L",
+        "color": "Heather Gray",
+        "shopifyVariantId": 39876543234,
+        "sku": "HDY-GRY-L",
+        "available": true,
+        "inventory": 95
+      },
+      {
+        "id": 26,
+        "size": "XL",
+        "color": "Heather Gray",
+        "shopifyVariantId": 39876543235,
+        "sku": "HDY-GRY-XL",
+        "available": true,
+        "inventory": 60
+      },
+      {
+        "id": 27,
+        "size": "2XL",
+        "color": "Heather Gray",
+        "shopifyVariantId": 39876543236,
+        "sku": "HDY-GRY-2XL",
+        "available": true,
+        "inventory": 25
+      }
+    ],
+    "styled_with": ["jogger-pants"],
+    "tags": ["athletic", "hoodie", "performance", "activewear"],
+    "gender": "unisex"
+  },
+  {
+    "id": 7891234567895,
+    "handle": "jogger-pants",
+    "title": "Tapered Jogger Pants",
+    "price": "49.99",
+    "currency": "USD",
+    "image": "https://cdn.shopify.com/s/files/1/0000/0000/products/joggers-black.jpg",
+    "tryon_enabled": true,
+    "category": "bottom",
+    "description": "Comfortable joggers with tapered fit and elastic waist",
+    "fabric": "80% Cotton, 20% Polyester",
+    "care": "Machine wash cold, tumble dry low",
+    "sizeChart": [
+      {
+        "size": "S",
+        "chest": null,
+        "waist": 76,
+        "hip": 96,
+        "shoulder": null,
+        "length": 102,
+        "inseam": 76
+      },
+      {
+        "size": "M",
+        "chest": null,
+        "waist": 81,
+        "hip": 101,
+        "shoulder": null,
+        "length": 104,
+        "inseam": 77
+      },
+      {
+        "size": "L",
+        "chest": null,
+        "waist": 86,
+        "hip": 106,
+        "shoulder": null,
+        "length": 106,
+        "inseam": 78
+      },
+      {
+        "size": "XL",
+        "chest": null,
+        "waist": 91,
+        "hip": 111,
+        "shoulder": null,
+        "length": 108,
+        "inseam": 79
+      },
+      {
+        "size": "2XL",
+        "chest": null,
+        "waist": 96,
+        "hip": 116,
+        "shoulder": null,
+        "length": 110,
+        "inseam": 80
+      }
+    ],
+    "variants": [
+      {
+        "id": 28,
+        "size": "S",
+        "color": "Black",
+        "shopifyVariantId": 39876543237,
+        "sku": "JOG-BLK-S",
+        "available": true,
+        "inventory": 75
+      },
+      {
+        "id": 29,
+        "size": "M",
+        "color": "Black",
+        "shopifyVariantId": 39876543238,
+        "sku": "JOG-BLK-M",
+        "available": true,
+        "inventory": 130
+      },
+      {
+        "id": 30,
+        "size": "L",
+        "color": "Black",
+        "shopifyVariantId": 39876543239,
+        "sku": "JOG-BLK-L",
+        "available": true,
+        "inventory": 100
+      },
+      {
+        "id": 31,
+        "size": "XL",
+        "color": "Black",
+        "shopifyVariantId": 39876543240,
+        "sku": "JOG-BLK-XL",
+        "available": true,
+        "inventory": 70
+      },
+      {
+        "id": 32,
+        "size": "2XL",
+        "color": "Black",
+        "shopifyVariantId": 39876543241,
+        "sku": "JOG-BLK-2XL",
+        "available": true,
+        "inventory": 35
+      }
+    ],
+    "styled_with": ["athletic-hoodie"],
+    "tags": ["joggers", "athletic", "casual", "comfort"],
+    "gender": "unisex"
+  }
+]

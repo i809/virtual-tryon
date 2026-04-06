@@ -1,0 +1,50 @@
+{
+  "id": 7916114935988,
+  "name": "BEIGE TEXTURED PRINT UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>Embroidered Box Fit Shirt. This beige embroidered box fit shirt offers a relaxed yet sophisticated style. Designed with a boxy silhouette and short sleeves. Button-up front.</p>",
+  "variants": [
+    {
+      "id": 43817241575604,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817241608372,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817241641140,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817241673908,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

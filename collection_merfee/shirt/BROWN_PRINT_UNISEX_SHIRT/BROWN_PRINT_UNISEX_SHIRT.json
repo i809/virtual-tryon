@@ -1,0 +1,50 @@
+{
+  "id": 7916115067060,
+  "name": "BROWN PRINT UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>Fully Printed brown Shirt. This short-sleeved shirt showcases a striking all-over print in varying shades of brown, creating a sense of depth and dimension. Designed for a relaxed, yet refined boxy fit.</p>",
+  "variants": [
+    {
+      "id": 43817242099892,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817242132660,
+      "size": "M",
+      "available": false
+    },
+    {
+      "id": 43817242165428,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817242198196,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

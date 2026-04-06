@@ -1,0 +1,50 @@
+{
+  "id": 7916115165364,
+  "name": "BEIGE TEXTURED UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>Beige Textured box fit shirt. This impeccably crafted shirt features a richly textured surface, elevating the classic shirt to new heights of tactile sophistication. The precisely tailored boxy silhouette offers a contemporary and comfortable fit.</p>",
+  "variants": [
+    {
+      "id": 43817242493108,
+      "size": "S",
+      "available": false
+    },
+    {
+      "id": 43817242525876,
+      "size": "M",
+      "available": false
+    },
+    {
+      "id": 43817242558644,
+      "size": "L",
+      "available": false
+    },
+    {
+      "id": 43817242591412,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

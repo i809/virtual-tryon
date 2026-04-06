@@ -1,0 +1,50 @@
+{
+  "id": 7916115329204,
+  "name": "GREEN CUBAN UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>Green cuban collar shirt. This relaxed fit shirt is perfect for warm weather, thanks to its breathable construction and classic Cuban collar. The brown hue adds a touch of understated style.</p>",
+  "variants": [
+    {
+      "id": 43817243050164,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817243082932,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817243115700,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817243148468,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

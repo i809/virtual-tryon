@@ -1,0 +1,45 @@
+{
+  "name": "Merfee Try-On - Simple Test",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cd7505d6-bd68-4307-a8d7-b6fadce33079",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simple test workflow - handles all routes\nconst body = $input.first().json.body || {};\nconst url = $input.first().json.url || '';\nconst method = $input.first().json.method || 'POST';\n\n// Determine route from URL\nlet route = 'unknown';\nif (url.includes('/tryon/upload')) route = 'upload';\nelse if (url.includes('/tryon/fit')) route = 'fit';\nelse if (url.includes('/tryon/start-image')) route = 'start-image';\nelse if (url.includes('/tryon/image/status')) route = 'image-status';\nelse if (url.includes('/tryon/start-video')) route = 'start-video';\nelse if (url.includes('/tryon/video/status')) route = 'video-status';\n\nconsole.log('Route:', route, 'Body:', JSON.stringify(body));\n\n// Generate responses based on route\nswitch (route) {\n  case 'upload':\n    return [{\n      json: {\n        session_id: 'test-' + Date.now(),\n        face_url: 'https://r2.merfee.in/test/face.jpg',\n        body_url: 'https://r2.merfee.in/test/body.jpg',\n        is_existing_photos: false,\n        customer_id: 'test'\n      }\n    }];\n    \n  case 'fit':\n    return [{\n      json: {\n        session_id: body.session_id || 'test',\n        shopify_customer_id: body.shopify_customer_id || '',\n        generate_eligible: true,\n        block_reason: null,\n        body_measurements: { chest: 96, waist: 84, hip: 96, shoulder: 44, inseam: 76 },\n        skin_tone: body.skin_tone || 'medium',\n        prompt_variables: { gender: body.gender || 'male', body_type: body.body_type || 'regular', height: body.confirmed_height || 175, size: body.selected_size || 'M', skin_tone: body.skin_tone || 'medium' },\n        main: { recommended_size: body.selected_size || 'M', fit_label: 'Ideal', comfort_score: 85, shoulder_label: 'ideal', trouser_length_label: null },\n        companion: null,\n        combination_count: 1\n      }\n    }];\n    \n  case 'start-image':\n    return [{\n      json: {\n        job_id: 'img-' + Math.random().toString(36).substr(2, 9),\n        status: 'pending'\n      }\n    }];\n    \n  case 'image-status':\n    return [{\n      json: {\n        job_id: body.job_id || 'test-job',\n        status: 'image_ready',\n        image_url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',\n        fit_result: { main: { recommended_size: 'M', fit_label: 'Ideal', comfort_score: 85 } },\n        styling_tip: 'Pair with charcoal trousers for a smart-casual look.',\n        generate_eligible: true\n      }\n    }];\n    \n  case 'start-video':\n    return [{\n      json: {\n        job_id: 'vid-' + Math.random().toString(36).substr(2, 9),\n        status: 'pending'\n      }\n    }];\n    \n  case 'video-status':\n    return [{\n      json: {\n        job_id: body.job_id || 'test-job',\n        status: 'video_ready',\n        video_url: 'https://www.w3schools.com/html/mov_bbb.mp4'\n      }\n    }];\n    \n  default:\n    return [{ json: { error: 'Unknown route', route, url, body } }];\n}"
+      },
+      "id": "handler",
+      "name": "Handle Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": { "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json" }] } }
+      },
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [690, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Handle Request", "type": "main", "index": 0 }]] },
+    "Handle Request": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

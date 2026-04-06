@@ -1,0 +1,50 @@
+{
+  "id": 7916115624116,
+  "name": "GREEN PLAIN UNISEX HALF SLEEVE T-SHIRT",
+  "product_type": "t-shirt ",
+  "description": "<p>Green Heavy T-shirt. This impeccably crafted green t-shirt is made from a premium heavy fabric, offering a luxurious feel and exceptional durability. The refined details and classic fit elevate this wardrobe essential.</p>",
+  "variants": [
+    {
+      "id": 43817244229812,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817244262580,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817244295348,
+      "size": "L",
+      "available": false
+    },
+    {
+      "id": 43817244328116,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 48,
+      "garment_length": 70
+    },
+    "M": {
+      "chest_flat": 57,
+      "shoulder": 50,
+      "garment_length": 72
+    },
+    "L": {
+      "chest_flat": 59,
+      "shoulder": 52,
+      "garment_length": 72
+    },
+    "XL": {
+      "chest_flat": 61,
+      "shoulder": 54,
+      "garment_length": 74
+    }
+  }
+}

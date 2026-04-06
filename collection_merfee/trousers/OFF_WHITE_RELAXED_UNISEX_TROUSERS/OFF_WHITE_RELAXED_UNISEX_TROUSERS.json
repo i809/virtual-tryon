@@ -1,0 +1,53 @@
+{
+  "id": 7916116082868,
+  "name": "OFF-WHITE RELAXED UNISEX TROUSERS",
+  "product_type": "trousers",
+  "description": "<p>Elevate your everyday style with these off-white relaxed trousers. Crafted for comfort and style, these trousers feature a relaxed fit through the leg, a flattering high waist, and a clean, minimalist design.</p>",
+  "front_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-02_059bca15-ae10-43f2-9331-1f54ff6c9368.webp?v=1738535828",
+  "back_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-01_af2ef166-da00-4893-9997-70ce69fcef85.webp?v=1738535828",
+  "hero_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/MERFEE12901_bc81c821-3ca5-4fe8-95ea-c08fb8742a82.webp?v=1756302677",
+  "variants": [
+    {
+      "id": 43817245933748,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817245966516,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817245999284,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817246032052,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "inseam": 72,
+      "waist": 80,
+      "rising_length": 28
+    },
+    "M": {
+      "inseam": 74,
+      "waist": 86,
+      "rising_length": 29
+    },
+    "L": {
+      "inseam": 76,
+      "waist": 92,
+      "rising_length": 30
+    },
+    "XL": {
+      "inseam": 76,
+      "waist": 100,
+      "rising_length": 30.5
+    }
+  }
+}

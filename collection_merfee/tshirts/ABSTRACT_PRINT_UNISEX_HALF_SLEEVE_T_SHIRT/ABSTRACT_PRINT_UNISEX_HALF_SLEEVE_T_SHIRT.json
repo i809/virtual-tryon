@@ -1,0 +1,50 @@
+{
+  "id": 7916115820724,
+  "name": "ABSTRACT PRINT UNISEX HALF SLEEVE T-SHIRT",
+  "product_type": "t-shirt ",
+  "description": "<p>The Abstract Print T-Shirt is an eye-catching black shirt with a unique white abstract design that sets it apart. Its relaxed fit adds to its versatility, making it a perfect addition to any casual wardrobe.</p>",
+  "variants": [
+    {
+      "id": 43817244950708,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817244983476,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817245016244,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817245049012,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 48,
+      "garment_length": 70
+    },
+    "M": {
+      "chest_flat": 57,
+      "shoulder": 50,
+      "garment_length": 72
+    },
+    "L": {
+      "chest_flat": 59,
+      "shoulder": 52,
+      "garment_length": 72
+    },
+    "XL": {
+      "chest_flat": 61,
+      "shoulder": 54,
+      "garment_length": 74
+    }
+  }
+}

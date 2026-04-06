@@ -1,0 +1,50 @@
+{
+  "id": 7916115394740,
+  "name": "PATTERN PRINT UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>Cuban shirt. This shirt is elevated by a subtle yet impactful textured black print. The classic Cuban collar and relaxed fit make it a versatile piece.</p>",
+  "variants": [
+    {
+      "id": 43817243312308,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817243345076,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817243377844,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817243410612,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

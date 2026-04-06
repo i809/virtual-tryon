@@ -1,0 +1,53 @@
+{
+  "id": 7916115460276,
+  "name": "PURPLE UNISEX SHACKET",
+  "product_type": "overshirt",
+  "description": "<p>Purple shacket. This impeccably designed shacket features a meticulously crafted white print, adding a touch of sophisticated style. The refined details and classic shacket silhouette elevate the look.</p>",
+  "front_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-02_53037393-0dfc-4cf7-bbe1-b900c502b7f1.webp?v=1738536297",
+  "back_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-01_099564d2-42f6-4b1e-8bf1-9a1de717d398.webp?v=1738536297",
+  "hero_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/MERFEE03491_aad5bf67-4815-47ce-a071-19d489d99cd6.webp?v=1756303890",
+  "variants": [
+    {
+      "id": 43817243574452,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817243607220,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817243639988,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817243672756,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 58,
+      "shoulder": 52,
+      "garment_length": 64
+    },
+    "M": {
+      "chest_flat": 60,
+      "shoulder": 54,
+      "garment_length": 66
+    },
+    "L": {
+      "chest_flat": 62,
+      "shoulder": 56,
+      "garment_length": 68
+    },
+    "XL": {
+      "chest_flat": 64,
+      "shoulder": 58,
+      "garment_length": 70
+    }
+  }
+}

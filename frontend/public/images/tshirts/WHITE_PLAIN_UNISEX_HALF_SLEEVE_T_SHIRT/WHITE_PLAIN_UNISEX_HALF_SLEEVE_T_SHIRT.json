@@ -1,0 +1,50 @@
+{
+  "id": 7916115591348,
+  "name": "WHITE PLAIN UNISEX HALF SLEEVE T-SHIRT",
+  "product_type": "t-shirt ",
+  "description": "<p>White Heavy T-shirt. This impeccably crafted white t-shirt is made from a premium heavy fabric, offering a luxurious feel and exceptional durability. The refined details and classic fit elevate this wardrobe essential.</p>",
+  "variants": [
+    {
+      "id": 43817244098740,
+      "size": "S",
+      "available": false
+    },
+    {
+      "id": 43817244131508,
+      "size": "M",
+      "available": false
+    },
+    {
+      "id": 43817244164276,
+      "size": "L",
+      "available": false
+    },
+    {
+      "id": 43817244197044,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 48,
+      "garment_length": 70
+    },
+    "M": {
+      "chest_flat": 57,
+      "shoulder": 50,
+      "garment_length": 72
+    },
+    "L": {
+      "chest_flat": 59,
+      "shoulder": 52,
+      "garment_length": 72
+    },
+    "XL": {
+      "chest_flat": 61,
+      "shoulder": 54,
+      "garment_length": 74
+    }
+  }
+}

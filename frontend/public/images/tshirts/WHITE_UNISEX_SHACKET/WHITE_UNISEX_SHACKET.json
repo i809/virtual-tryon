@@ -1,0 +1,53 @@
+{
+  "id": 7916115525812,
+  "name": "WHITE UNISEX SHACKET",
+  "product_type": "overshirt",
+  "description": "<p>The white shacket is a necessary addition to any wardrobe, providing countless options for stylish outfits. Its timeless design and clean color make it a classic choice.</p>",
+  "front_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-02_50e98523-bc30-42fb-a6a5-80a7b422328c.webp?v=1738536671",
+  "back_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-01_77ed2d42-e825-4450-ace3-1ba62c34bcfd.webp?v=1738536671",
+  "hero_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/MERFEE08051_5a756e7c-28a1-472b-9fa4-f226eb0b14f1.webp?v=1756303871",
+  "variants": [
+    {
+      "id": 43817243836596,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817243869364,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817243902132,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817243934900,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 58,
+      "shoulder": 52,
+      "garment_length": 64
+    },
+    "M": {
+      "chest_flat": 60,
+      "shoulder": 54,
+      "garment_length": 66
+    },
+    "L": {
+      "chest_flat": 62,
+      "shoulder": 56,
+      "garment_length": 68
+    },
+    "XL": {
+      "chest_flat": 64,
+      "shoulder": 58,
+      "garment_length": 70
+    }
+  }
+}

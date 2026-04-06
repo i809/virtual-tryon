@@ -1,0 +1,177 @@
+{
+  "name": "WF3 - Start Image Job",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tryon/start-image",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wf3-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate UUID for job_id\nconst jobId = crypto.randomUUID ? crypto.randomUUID() : 'job-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);\nconst body = $input.first().json.body;\n\nreturn [{ json: { ...body, job_id: jobId } }];"
+      },
+      "id": "wf3-generate-id",
+      "name": "Generate Job ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT images_used FROM users WHERE shopify_customer_id = '{{ $json.shopify_customer_id }}'",
+        "options": {}
+      },
+      "id": "wf3-check-limit",
+      "name": "Check Rate Limit",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            { "value1": "={{ $json[0]?.images_used }}", "operation": "largerEqual", "value2": 6 }
+          ]
+        }
+      },
+      "id": "wf3-limit-check",
+      "name": "Is Over Limit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"Rate limit reached. You have used all 6 image generations.\" }",
+        "options": { "responseCode": 429 }
+      },
+      "id": "wf3-rate-limit-error",
+      "name": "Rate Limit Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1130, 200]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM precomputed WHERE shopify_id = {{ $json.product_id }} AND body_type = '{{ $json.fit_result?.prompt_variables?.body_type || $json.body_type }}' AND gender = '{{ $json.fit_result?.prompt_variables?.gender || $json.gender }}' AND height = {{ $json.fit_result?.prompt_variables?.height || $json.confirmed_height }}",
+        "options": {}
+      },
+      "id": "wf3-check-precomputed",
+      "name": "Check Precomputed",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [1130, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.shopify_customer_id }}", "operation": "equals", "value2": "demo-merfee-001" }
+          ]
+        }
+      },
+      "id": "wf3-is-demo",
+      "name": "Is Demo User?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1350, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { job_id: 'precomputed-' + $json[0]?.id, status: 'image_ready', image_url: $json[0]?.image_url, video_url: $json[0]?.video_url, is_precomputed: true, fit_result: $json[0]?.fit_result } }}",
+        "options": {}
+      },
+      "id": "wf3-precomputed-response",
+      "name": "Return Precomputed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1570, 300]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": "public",
+        "table": "image_jobs",
+        "columns": "job_id,session_id,shopify_customer_id,product_id,companion_id,face_url,body_url,fit_result,status,created_at",
+        "options": {}
+      },
+      "id": "wf3-insert-job",
+      "name": "Insert Image Job",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [1570, 500]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/tryon/process-image",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "job_id", "value": "={{ $('Generate Job ID').first().json.job_id }}" },
+            { "name": "session_id", "value": "={{ $('Generate Job ID').first().json.session_id }}" },
+            { "name": "shopify_customer_id", "value": "={{ $('Generate Job ID').first().json.shopify_customer_id }}" },
+            { "name": "product_id", "value": "={{ $('Generate Job ID').first().json.product_id }}" },
+            { "name": "companion_id", "value": "={{ $('Generate Job ID').first().json.companion_id }}" },
+            { "name": "face_url", "value": "={{ $('Generate Job ID').first().json.face_url }}" },
+            { "name": "body_url", "value": "={{ $('Generate Job ID').first().json.body_url }}" },
+            { "name": "fit_result", "value": "={{ JSON.stringify($('Generate Job ID').first().json.fit_result) }}" }
+          ]
+        },
+        "options": { "timeout": 1000 }
+      },
+      "id": "wf3-fire-wf4",
+      "name": "Fire WF4 (async)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1790, 500],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { job_id: $('Generate Job ID').first().json.job_id, status: 'pending' } }}",
+        "options": {}
+      },
+      "id": "wf3-respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2010, 500]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Generate Job ID", "type": "main", "index": 0 }]] },
+    "Generate Job ID": { "main": [[{ "node": "Check Rate Limit", "type": "main", "index": 0 }]] },
+    "Check Rate Limit": { "main": [[{ "node": "Is Over Limit?", "type": "main", "index": 0 }]] },
+    "Is Over Limit?": {
+      "main": [
+        [{ "node": "Rate Limit Error", "type": "main", "index": 0 }],
+        [{ "node": "Check Precomputed", "type": "main", "index": 0 }]
+      ]
+    },
+    "Check Precomputed": { "main": [[{ "node": "Is Demo User?", "type": "main", "index": 0 }]] },
+    "Is Demo User?": {
+      "main": [
+        [{ "node": "Return Precomputed", "type": "main", "index": 0 }],
+        [{ "node": "Insert Image Job", "type": "main", "index": 0 }]
+      ]
+    },
+    "Insert Image Job": { "main": [[{ "node": "Fire WF4 (async)", "type": "main", "index": 0 }]] },
+    "Fire WF4 (async)": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,50 @@
+{
+  "id": 7916115099828,
+  "name": "WHITE TEXTURED PRINT UNISEX SHIRT",
+  "product_type": "shirt ",
+  "description": "<p>White Box Fit Shirt. This crisp white shirt features meticulously placed white and beige embroidery, adding a touch of understated elegance. Designed with a clean boxy fit and short sleeves.</p>",
+  "variants": [
+    {
+      "id": 43817242230964,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817242263732,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817242296500,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817242329268,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 49,
+      "garment_length": 68.5
+    },
+    "M": {
+      "chest_flat": 58,
+      "shoulder": 50.5,
+      "garment_length": 70.5
+    },
+    "L": {
+      "chest_flat": 61,
+      "shoulder": 52,
+      "garment_length": 72.5
+    },
+    "XL": {
+      "chest_flat": 65,
+      "shoulder": 54,
+      "garment_length": 75.5
+    }
+  }
+}

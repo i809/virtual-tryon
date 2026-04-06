@@ -1,0 +1,50 @@
+{
+  "id": 7916115689652,
+  "name": "CREAM PLAIN UNISEX HALF SLEEVE T-SHIRT",
+  "product_type": "t-shirt ",
+  "description": "<p>This plain cream t-shirt is impeccably crafted with a premium heavy fabric, ensuring a luxurious feel and exceptional durability. Its refined details and classic fit elevate it from a basic wardrobe essential to a timeless staple.</p>",
+  "variants": [
+    {
+      "id": 43817244491956,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817244524724,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817244557492,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817244590260,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 48,
+      "garment_length": 70
+    },
+    "M": {
+      "chest_flat": 57,
+      "shoulder": 50,
+      "garment_length": 72
+    },
+    "L": {
+      "chest_flat": 59,
+      "shoulder": 52,
+      "garment_length": 72
+    },
+    "XL": {
+      "chest_flat": 61,
+      "shoulder": 54,
+      "garment_length": 74
+    }
+  }
+}

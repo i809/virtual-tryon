@@ -1,0 +1,50 @@
+{
+  "id": 7916115656884,
+  "name": "GREY MINT UNISEX HALF SLEEVE T-SHIRT",
+  "product_type": "t-shirt ",
+  "description": "<p>Grey Mint Heavy T-shirt. This impeccably crafted t-shirt is made from a premium heavy fabric, offering a luxurious feel and exceptional durability. The refined details and classic fit elevate this wardrobe essential.</p>",
+  "variants": [
+    {
+      "id": 43817244360884,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817244393652,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817244426420,
+      "size": "L",
+      "available": true
+    },
+    {
+      "id": 43817244459188,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "chest_flat": 55,
+      "shoulder": 48,
+      "garment_length": 70
+    },
+    "M": {
+      "chest_flat": 57,
+      "shoulder": 50,
+      "garment_length": 72
+    },
+    "L": {
+      "chest_flat": 59,
+      "shoulder": 52,
+      "garment_length": 72
+    },
+    "XL": {
+      "chest_flat": 61,
+      "shoulder": 54,
+      "garment_length": 74
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": 7916116181172,
+  "name": "OLIVE GREEN RELAXED UNISEX TROUSERS",
+  "product_type": "trousers",
+  "description": "<p>Elevate your everyday style with these olive green relaxed trousers. Crafted for comfort and style, these trousers feature a relaxed fit through the leg, a flattering high waist, and a clean, minimalist design.</p>",
+  "front_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-02_5aac01a7-4c5f-4569-a53c-821fee649b2b.webp?v=1738535879",
+  "back_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-01_61ea9be7-e406-4790-be93-4d5857241bd6.webp?v=1738535879",
+  "hero_image": "https://cdn.shopify.com/s/files/1/0668/4442/6420/files/Untitled-1-04_cb8bd631-0962-47ff-8213-c69b6f60bc8a.webp?v=1756302650",
+  "variants": [
+    {
+      "id": 43817246326964,
+      "size": "S",
+      "available": true
+    },
+    {
+      "id": 43817246359732,
+      "size": "M",
+      "available": true
+    },
+    {
+      "id": 43817246392500,
+      "size": "L",
+      "available": false
+    },
+    {
+      "id": 43817246425268,
+      "size": "XL",
+      "available": true
+    }
+  ],
+  "size_chart": {
+    "S": {
+      "inseam": 72,
+      "waist": 80,
+      "rising_length": 28
+    },
+    "M": {
+      "inseam": 74,
+      "waist": 86,
+      "rising_length": 29
+    },
+    "L": {
+      "inseam": 76,
+      "waist": 92,
+      "rising_length": 30
+    },
+    "XL": {
+      "inseam": 76,
+      "waist": 100,
+      "rising_length": 30.5
+    }
+  }
+}
