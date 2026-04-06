@@ -2,6 +2,9 @@ import { createContext, useContext, useState, useEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ''
+axios.defaults.baseURL = BACKEND_URL
+
 const AuthContext = createContext()
 
 export const useAuth = () => useContext(AuthContext)

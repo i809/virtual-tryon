@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { toast } from 'react-toastify'
 import { toProxyUrl } from '../utils/urlUtils'
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ''
+
 const isValidVideoUrl = (url) => {
   if (!url) return false
   try {
@@ -94,7 +96,7 @@ const MyTryOns = () => {
 
   const fetchHistory = async () => {
     try {
-      const res = await fetch('/api/tryon/history', {
+      const res = await fetch(`${BACKEND_URL}/api/tryon/history`, {
         headers: { token }
       })
       const data = await res.json()
@@ -150,7 +152,7 @@ const MyTryOns = () => {
     setGeneratingVideo(tryon.job_id)
     setVideoProgress(0)
     try {
-      const res = await fetch('/api/tryon/start-video', {
+      const res = await fetch(`${BACKEND_URL}/api/tryon/start-video`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', token },
         body: JSON.stringify({
@@ -179,7 +181,7 @@ const MyTryOns = () => {
       attempts++
       setVideoProgress(Math.min(20 + attempts * 5, 95))
       try {
-        const res = await fetch(`/api/tryon/video/status?job_id=${videoJobId}`, {
+        const res = await fetch(`${BACKEND_URL}/api/tryon/video/status?job_id=${videoJobId}`, {
           headers: { token }
         })
         const data = await res.json()
@@ -229,7 +231,7 @@ const MyTryOns = () => {
   const handleGenerateImage = async (tryon) => {
     setGeneratingImage(tryon.job_id)
     try {
-      const res = await fetch('/api/tryon/start-image', {
+      const res = await fetch(`${BACKEND_URL}/api/tryon/start-image`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', token },
         body: JSON.stringify({
@@ -260,7 +262,7 @@ const MyTryOns = () => {
     const poll = setInterval(async () => {
       attempts++
       try {
-        const res = await fetch(`/api/tryon/image/status?job_id=${newJobId}`, {
+        const res = await fetch(`${BACKEND_URL}/api/tryon/image/status?job_id=${newJobId}`, {
           headers: { token }
         })
         const data = await res.json()
