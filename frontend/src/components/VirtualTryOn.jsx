@@ -4,7 +4,9 @@ import { ShopContext } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
 import { toProxyUrl } from '../utils/urlUtils';
 
-const API_BASE = import.meta.env.VITE_N8N_URL || '/api/tryon';
+const API_BASE = import.meta.env.VITE_BACKEND_URL
+  ? `${import.meta.env.VITE_BACKEND_URL}/api/tryon`
+  : '/api/tryon';
 
 const isValidVideoUrl = (url) => {
   if (!url) return false;

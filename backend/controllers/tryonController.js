@@ -4,6 +4,18 @@ import { query } from '../config/postgres.js'
 import userModel from '../models/userModel.js'
 
 const N8N = process.env.N8N_BASE_URL
+const N8N_TIMEOUT = 30000
+
+const fetchWithTimeout = async (url, options, timeoutMs = N8N_TIMEOUT) => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal })
+    return res
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 // Simple in-memory cache for status queries
 const statusCache = new Map()
@@ -49,17 +61,20 @@ const uploadPhotos = async (req, res) => {
     formData.append('shopify_customer_id', shopifyCustomerId)
     formData.append('force_new', req.body.force_new || 'false')
 
-    const n8nRes = await fetch(`${N8N}/tryon/upload`, {
+    console.log('[uploadPhotos] Forwarding to n8n:', `${N8N}/tryon/upload`)
+    const n8nRes = await fetchWithTimeout(`${N8N}/tryon/upload`, {
       method: 'POST',
       body: formData,
       headers: formData.getHeaders()
     })
 
+    console.log('[uploadPhotos] n8n responded:', n8nRes.status)
     const data = await n8nRes.json()
     res.json(data)
   } catch (error) {
     console.error('uploadPhotos error:', error.message)
-    res.status(502).json({ success: false, message: 'Failed to upload photos to n8n: ' + error.message })
+    const msg = error.name === 'AbortError' ? 'n8n upload timed out' : 'Failed to upload photos to n8n: ' + error.message
+    res.status(502).json({ success: false, message: msg })
   }
 }
 
@@ -68,17 +83,20 @@ const calculateFit = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    const n8nRes = await fetch(`${N8N}/tryon/fit`, {
+    console.log('[calculateFit] Forwarding to n8n:', `${N8N}/tryon/fit`)
+    const n8nRes = await fetchWithTimeout(`${N8N}/tryon/fit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
 
+    console.log('[calculateFit] n8n responded:', n8nRes.status)
     const data = await n8nRes.json()
     res.json(data)
   } catch (error) {
     console.error('calculateFit error:', error.message)
-    res.status(502).json({ success: false, message: 'Failed to calculate fit: ' + error.message })
+    const msg = error.name === 'AbortError' ? 'n8n fit calculation timed out' : 'Failed to calculate fit: ' + error.message
+    res.status(502).json({ success: false, message: msg })
   }
 }
 
@@ -87,17 +105,20 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    const n8nRes = await fetch(`${N8N}/tryon/start-image`, {
+    console.log('[startImageJob] Forwarding to n8n:', `${N8N}/tryon/start-image`)
+    const n8nRes = await fetchWithTimeout(`${N8N}/tryon/start-image`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
 
+    console.log('[startImageJob] n8n responded:', n8nRes.status)
     const data = await n8nRes.json()
     res.json(data)
   } catch (error) {
     console.error('startImageJob error:', error.message)
-    res.status(502).json({ success: false, message: 'Failed to start image job: ' + error.message })
+    const msg = error.name === 'AbortError' ? 'n8n image job start timed out' : 'Failed to start image job: ' + error.message
+    res.status(502).json({ success: false, message: msg })
   }
 }
 
@@ -143,7 +164,8 @@ const getImageStatus = async (req, res) => {
 
     // Job is still pending/processing - poll WF6
     try {
-      const n8nRes = await fetch(`${N8N}/tryon/image/status?job_id=${job_id}`)
+      console.log('[getImageStatus] Polling WF6:', `${N8N}/tryon/image/status?job_id=${job_id}`)
+      const n8nRes = await fetchWithTimeout(`${N8N}/tryon/image/status?job_id=${job_id}`)
       const data = await n8nRes.json()
       console.log('[getImageStatus] WF6 response:', JSON.stringify(data))
       
@@ -219,7 +241,8 @@ const getVideoStatus = async (req, res) => {
     }
 
     // Job is still pending/processing - poll WF9
-    const n8nRes = await fetch(`${N8N}/tryon/video/status?job_id=${job_id}`)
+    console.log('[getVideoStatus] Polling WF9:', `${N8N}/tryon/video/status?job_id=${job_id}`)
+    const n8nRes = await fetchWithTimeout(`${N8N}/tryon/video/status?job_id=${job_id}`)
     const data = await n8nRes.json()
     
     console.log('[getVideoStatus] WF9 response:', JSON.stringify(data))
@@ -243,7 +266,8 @@ const startVideoJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    const n8nRes = await fetch(`${N8N}/tryon/start-video`, {
+    console.log('[startVideoJob] Forwarding to n8n:', `${N8N}/tryon/start-video`)
+    const n8nRes = await fetchWithTimeout(`${N8N}/tryon/start-video`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -270,7 +294,8 @@ const startVideoJob = async (req, res) => {
     res.json(data)
   } catch (error) {
     console.error('startVideoJob error:', error.message)
-    res.status(502).json({ success: false, message: 'Failed to start video job: ' + error.message })
+    const msg = error.name === 'AbortError' ? 'n8n video job start timed out' : 'Failed to start video job: ' + error.message
+    res.status(502).json({ success: false, message: msg })
   }
 }
 
