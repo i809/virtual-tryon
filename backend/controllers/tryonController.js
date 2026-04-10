@@ -39,7 +39,12 @@ const setCache = (key, data) => {
 
 const getUserCustomerId = async (userId) => {
   const user = await userModel.findById(userId)
-  return user?.shopify_customer_id || String(userId)
+  if (!user) return `merfee_${userId}`
+  if (!user.shopify_customer_id) {
+    user.shopify_customer_id = `merfee_${user._id.toString()}`
+    await user.save()
+  }
+  return user.shopify_customer_id
 }
 
 const uploadPhotos = async (req, res) => {
@@ -307,7 +312,7 @@ const getTryOnHistory = async (req, res) => {
       `SELECT ij.*, vj.video_url
        FROM image_jobs ij
        LEFT JOIN video_jobs vj ON ij.job_id = vj.image_job_id
-       WHERE ij.shopify_customer_id = $1 AND ij.status = 'image_ready'
+       WHERE ij.shopify_customer_id = $1 AND ij.status IN ('image_ready', 'pending', 'processing')
        ORDER BY ij.created_at DESC
        LIMIT 50`,
       [shopifyCustomerId]
@@ -322,6 +327,7 @@ const getTryOnHistory = async (req, res) => {
 
       return {
         job_id: row.job_id,
+        status: row.status || 'pending',
         image_url: row.image_url,
         video_url: row.video_url,
         product_id: row.product_id,

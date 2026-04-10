@@ -2,17 +2,17 @@ import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { useAuth } from "../context/AuthContext";
+import { useTryOn } from "../context/TryOnContext";
 import RelatedProducts from "../components/RelatedProducts";
-import VirtualTryOn from "../components/VirtualTryOn";
 import AuthModal from "../components/AuthModal";
 
 const Product = () => {
   const { productId } = useParams();
   const { products } = useContext(ShopContext);
   const { isAuthenticated } = useAuth();
+  const { openTryOn } = useTryOn();
   const [productData, setProductData] = useState(null);
   const [image, setImage] = useState("");
-  const [showTryOnModal, setShowTryOnModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const Product = () => {
 
   const handleTryOn = () => {
     if (isAuthenticated) {
-      setShowTryOnModal(true);
+      openTryOn(productData);
     } else {
       setShowAuthModal(true);
     }
@@ -102,14 +102,6 @@ const Product = () => {
 
       {/* --------- display related products ---------- */}
       <RelatedProducts category={productData.category} />
-
-      {/* --------- Virtual Try-On Modal ---------- */}
-      {showTryOnModal && (
-        <VirtualTryOn
-          product={productData}
-          onClose={() => setShowTryOnModal(false)}
-        />
-      )}
 
       {/* --------- Auth Modal ---------- */}
       {showAuthModal && (

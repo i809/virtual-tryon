@@ -18,7 +18,7 @@ const isValidVideoUrl = (url) => {
   }
 };
 
-const VirtualTryOn = ({ product, onClose }) => {
+const VirtualTryOn = ({ product, onClose, onMinimize }) => {
   const { products } = useContext(ShopContext);
   const { user, token, logout } = useAuth();
 
@@ -344,7 +344,7 @@ const VirtualTryOn = ({ product, onClose }) => {
       const formData = new FormData();
       formData.append('face_photo', facePhoto, 'face.jpg');
       formData.append('body_photo', bodyPhoto, 'body.jpg');
-      formData.append('shopify_customer_id', user?.shopify_customer_id || user?.id || '');
+      formData.append('shopify_customer_id', user?.shopify_customer_id || '');
       formData.append('force_new', 'true');
 
       const wf1 = await fetchWithRetry(`${API_BASE}/upload`, {
@@ -363,7 +363,7 @@ const VirtualTryOn = ({ product, onClose }) => {
       if (!fitResult) setFitResult(fit);
 
       const wf2Payload = {
-        shopify_customer_id: user?.shopify_customer_id || user?.id || '',
+        shopify_customer_id: user?.shopify_customer_id || '',
         session_id: wf1.session_id || sessionId,
         confirmed_height: parseInt(measurements.height),
         body_type: measurements.bodyType,
@@ -437,7 +437,7 @@ const VirtualTryOn = ({ product, onClose }) => {
         : fitToSend
 
       const wf3Payload = {
-        shopify_customer_id: user?.shopify_customer_id || user?.id || '',
+        shopify_customer_id: user?.shopify_customer_id || '',
         session_id: wf1.session_id || sessionId,
         product_id: product.shopify_id,
         companion_id: companionProduct ? companionProduct.shopify_id : null,
@@ -561,7 +561,7 @@ const VirtualTryOn = ({ product, onClose }) => {
 
     try {
       const wf7Payload = {
-        shopify_customer_id: user?.shopify_customer_id || user?.id || '',
+        shopify_customer_id: user?.shopify_customer_id || '',
         image_job_id: imageJobId,
         product_id: product.shopify_id,
         fit_result: fitResult
@@ -1160,7 +1160,12 @@ const VirtualTryOn = ({ product, onClose }) => {
       <div className="bg-white w-full sm:max-w-2xl sm:rounded-sm max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="flex justify-between items-center px-4 sm:px-10 py-4 sm:py-5 border-b border-gray-200 sticky top-0 bg-white z-10">
           <h2 className="font-serif text-base sm:text-lg tracking-[0.15em] sm:tracking-[0.2em] uppercase text-gray-900">Virtual Try-On</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-800 text-xs sm:text-sm tracking-widest uppercase transition">Close &times;</button>
+          <div className="flex items-center gap-3">
+            {screen === 4 && onMinimize && isGenerating && (
+              <button onClick={onMinimize} className="text-gray-400 hover:text-gray-800 text-xs tracking-widest uppercase transition">Minimize</button>
+            )}
+            <button onClick={onClose} className="text-gray-400 hover:text-gray-800 text-xs sm:text-sm tracking-widest uppercase transition">Close &times;</button>
+          </div>
         </div>
         {screen === 1 && renderScreen1()}
         {screen === 2 && renderScreen2()}

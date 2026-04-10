@@ -34,6 +34,11 @@ const loginUser = async (req, res) => {
 
         if (isMatch) {
 
+            if (!user.shopify_customer_id) {
+                user.shopify_customer_id = `merfee_${user._id.toString()}`
+                await user.save()
+            }
+
             const token = createToken(user._id)
             res.json({ success: true, token, user: formatUser(user) })
 
@@ -80,6 +85,11 @@ const registerUser = async (req, res) => {
 
         const user = await newUser.save()
 
+        if (!user.shopify_customer_id) {
+            user.shopify_customer_id = `merfee_${user._id.toString()}`
+            await user.save()
+        }
+
         const token = createToken(user._id)
 
         res.json({ success: true, token, user: formatUser(user) })
@@ -115,6 +125,10 @@ const getUserProfile = async (req, res) => {
         const user = await userModel.findById(req.userId).select('-password -cartData')
         if (!user) {
             return res.json({ success: false, message: 'User not found' })
+        }
+        if (!user.shopify_customer_id) {
+            user.shopify_customer_id = `merfee_${user._id.toString()}`
+            await user.save()
         }
         res.json({ success: true, user: formatUser(user) })
     } catch (error) {

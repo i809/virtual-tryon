@@ -89,6 +89,24 @@ const MyTryOns = () => {
   }, [isAuthenticated])
 
   useEffect(() => {
+    const onFocus = () => {
+      if (isAuthenticated && token) fetchHistory()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [isAuthenticated, token])
+
+  const hasPending = tryons.some(t => t.status && t.status !== 'image_ready' && t.status !== 'failed')
+
+  useEffect(() => {
+    if (!hasPending || !isAuthenticated) return
+    const interval = setInterval(() => {
+      fetchHistory()
+    }, 10000)
+    return () => clearInterval(interval)
+  }, [hasPending, isAuthenticated])
+
+  useEffect(() => {
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current)
     }
@@ -331,39 +349,56 @@ const MyTryOns = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tryons.map((tryon, idx) => (
-            <div
-              key={`${tryon.job_id}-${idx}`}
-              onClick={() => openDetail(tryon)}
-              className="group cursor-pointer bg-gray-50 rounded overflow-hidden border border-gray-100 hover:border-gray-300 transition"
-            >
-              <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
-                <img
-                  src={tryon.image_url}
-                  alt={tryon.product_name}
-                  className="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-300"
-                  onError={handleImageError}
-                />
-                {tryon.video_url && isValidVideoUrl(tryon.video_url) && (
-                  <div className="absolute bottom-2 right-2 bg-black/70 text-white p-1.5 rounded-full">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
+          {tryons.map((tryon, idx) => {
+            const isPending = tryon.status && tryon.status !== 'image_ready' && tryon.status !== 'failed'
+            return (
+              <div
+                key={`${tryon.job_id}-${idx}`}
+                onClick={() => !isPending && openDetail(tryon)}
+                className={`group bg-gray-50 rounded overflow-hidden border transition ${isPending ? 'border-gray-200 cursor-default' : 'border-gray-100 hover:border-gray-300 cursor-pointer'}`}
+              >
+                <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
+                  {isPending ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50">
+                      <div className="w-12 h-12 rounded-full border-2 border-gray-300 border-t-gray-800 animate-spin mb-4" />
+                      <p className="text-xs tracking-[0.2em] uppercase text-gray-400">Generating</p>
+                      <p className="text-[10px] text-gray-300 mt-1">{tryon.status === 'processing' ? 'Processing...' : 'Queued...'}</p>
+                    </div>
+                  ) : (
+                    <>
+                      <img
+                        src={tryon.image_url}
+                        alt={tryon.product_name}
+                        className="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-300"
+                        onError={handleImageError}
+                      />
+                      {tryon.video_url && isValidVideoUrl(tryon.video_url) && (
+                        <div className="absolute bottom-2 right-2 bg-black/70 text-white p-1.5 rounded-full">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+                <div className="p-4">
+                  <p className="text-sm font-medium line-clamp-2">{tryon.product_name}</p>
+                  {tryon.companion_name && (
+                    <p className="text-xs text-gray-400 mt-1 line-clamp-1">+ {tryon.companion_name}</p>
+                  )}
+                  <div className="flex items-center justify-between mt-2">
+                    {isPending ? (
+                      <span className="text-[10px] tracking-[0.2em] uppercase text-gray-400 animate-pulse">In progress</span>
+                    ) : (
+                      <span className="text-xs text-gray-400 bg-gray-200 px-2 py-0.5 rounded">{tryon.size}</span>
+                    )}
+                    <span className="text-xs text-gray-400">{formatDate(tryon.created_at)}</span>
                   </div>
-                )}
-              </div>
-              <div className="p-4">
-                <p className="text-sm font-medium line-clamp-2">{tryon.product_name}</p>
-                {tryon.companion_name && (
-                  <p className="text-xs text-gray-400 mt-1 line-clamp-1">+ {tryon.companion_name}</p>
-                )}
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-gray-400 bg-gray-200 px-2 py-0.5 rounded">{tryon.size}</span>
-                  <span className="text-xs text-gray-400">{formatDate(tryon.created_at)}</span>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
