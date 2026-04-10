@@ -3,7 +3,7 @@ import fetch from 'node-fetch'
 import { query } from '../config/postgres.js'
 import userModel from '../models/userModel.js'
 
-const N8N = process.env.N8N_BASE_URL
+const N8N = (process.env.N8N_BASE_URL || '').replace(/\/tryon\/?$/, '')
 const N8N_TIMEOUT = 30000
 
 const fetchWithTimeout = async (url, options, timeoutMs = N8N_TIMEOUT) => {
@@ -131,7 +131,7 @@ const getImageStatus = async (req, res) => {
   try {
     const { job_id } = req.query
 
-    if (!job_id) {
+    if (!job_id || job_id === 'undefined' || job_id === 'null') {
       return res.json({ status: 'pending', image_url: null })
     }
 
@@ -212,7 +212,7 @@ const getVideoStatus = async (req, res) => {
   try {
     const { job_id } = req.query
 
-    if (!job_id) {
+    if (!job_id || job_id === 'undefined' || job_id === 'null') {
       return res.json({ status: 'pending', video_url: null })
     }
 
