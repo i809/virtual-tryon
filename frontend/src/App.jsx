@@ -20,9 +20,12 @@ const TryOnPortal = () => {
 
   return (
     <>
-      <div style={{ display: isMinimized ? 'none' : 'contents' }}>
-        <VirtualTryOn product={product} onClose={closeTryOn} onMinimize={minimize} />
-      </div>
+      <VirtualTryOn
+        product={product}
+        onClose={closeTryOn}
+        onMinimize={minimize}
+        isMinimized={isMinimized}
+      />
       {isMinimized && <MinimizedWidget />}
     </>
   )

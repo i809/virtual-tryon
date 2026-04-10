@@ -18,7 +18,7 @@ const isValidVideoUrl = (url) => {
   }
 };
 
-const VirtualTryOn = ({ product, onClose, onMinimize }) => {
+const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const { products } = useContext(ShopContext);
   const { user, token, logout } = useAuth();
 
@@ -1156,7 +1156,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize }) => {
   // MAIN RENDER
   // ==========================================================================
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm" style={isMinimized ? { display: 'none' } : undefined}>
       <div className="bg-white w-full sm:max-w-2xl sm:rounded-sm max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="flex justify-between items-center px-4 sm:px-10 py-4 sm:py-5 border-b border-gray-200 sticky top-0 bg-white z-10">
           <h2 className="font-serif text-base sm:text-lg tracking-[0.15em] sm:tracking-[0.2em] uppercase text-gray-900">Virtual Try-On</h2>
