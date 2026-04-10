@@ -1161,7 +1161,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize }) => {
         <div className="flex justify-between items-center px-4 sm:px-10 py-4 sm:py-5 border-b border-gray-200 sticky top-0 bg-white z-10">
           <h2 className="font-serif text-base sm:text-lg tracking-[0.15em] sm:tracking-[0.2em] uppercase text-gray-900">Virtual Try-On</h2>
           <div className="flex items-center gap-3">
-            {screen === 4 && onMinimize && isGenerating && (
+            {screen === 4 && onMinimize && (
               <button onClick={onMinimize} className="text-gray-400 hover:text-gray-800 text-xs tracking-widest uppercase transition">Minimize</button>
             )}
             <button onClick={onClose} className="text-gray-400 hover:text-gray-800 text-xs sm:text-sm tracking-widest uppercase transition">Close &times;</button>

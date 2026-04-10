@@ -18,9 +18,14 @@ const TryOnPortal = () => {
 
   if (!isOpen || !product) return null
 
-  if (isMinimized) return <MinimizedWidget />
-
-  return <VirtualTryOn product={product} onClose={closeTryOn} onMinimize={minimize} />
+  return (
+    <>
+      <div style={{ display: isMinimized ? 'none' : 'contents' }}>
+        <VirtualTryOn product={product} onClose={closeTryOn} onMinimize={minimize} />
+      </div>
+      {isMinimized && <MinimizedWidget />}
+    </>
+  )
 }
 
 const App = () => {
