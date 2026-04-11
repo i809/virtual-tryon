@@ -18,6 +18,63 @@ const isValidVideoUrl = (url) => {
   }
 };
 
+const compressImage = (file, maxSizeMB = 10, maxWidth = 1920) => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.src = objectUrl;
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      let width = img.width;
+      let height = img.height;
+
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const doCompress = (quality) => {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob || blob.size === 0) {
+              resolve(file);
+              return;
+            }
+            const sizeMB = blob.size / (1024 * 1024);
+            if (sizeMB <= maxSizeMB) {
+              resolve(new File([blob], file.name.replace(/\.\w+$/, '.jpg'), {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              }));
+            } else if (quality > 0.3) {
+              doCompress(quality - 0.2);
+            } else {
+              resolve(file);
+            }
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+
+      doCompress(0.85);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+  });
+};
+
 const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const { products } = useContext(ShopContext);
   const { user, token, logout } = useAuth();
@@ -126,10 +183,30 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
           onClose();
           throw new Error('Unauthorized');
         }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
+        if (res.status === 413) {
+          toast.error('Image too large. Please try a smaller photo.');
+          throw new Error('Payload too large');
+        }
+        if (!res.ok) {
+          const text = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${text.substring(0, 100)}`);
+        }
+        const text = await res.text();
+        if (!text || !text.trim()) {
+          if (i === retries - 1) {
+            toast.error('Server returned empty response. Please try again.');
+            throw new Error('Empty response from server');
+          }
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+          continue;
+        }
+        try {
+          return JSON.parse(text);
+        } catch {
+          throw new Error('Invalid response from server');
+        }
       } catch (err) {
-        if (err.message === 'Unauthorized') throw err;
+        if (err.message === 'Unauthorized' || err.message === 'Payload too large') throw err;
         if (i === retries - 1) throw err;
         await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
       }
@@ -233,21 +310,22 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
       return;
     }
 
-    const preview = URL.createObjectURL(file);
+    const compressed = await compressImage(file, 8, 1920);
+    const preview = URL.createObjectURL(compressed);
 
     if (type === 'face') {
       if (facePreview) URL.revokeObjectURL(facePreview);
-      setFacePhoto(file);
+      setFacePhoto(compressed);
       setFacePreview(preview);
     } else {
       if (bodyPreview) URL.revokeObjectURL(bodyPreview);
-      setBodyPhoto(file);
+      setBodyPhoto(compressed);
       setBodyPreview(preview);
 
       setIsAnalyzing(true);
       setAnalysisDone(false);
       try {
-        const analysis = await analyzeBody(file);
+        const analysis = await analyzeBody(compressed);
         setMeasurements(prev => ({
           ...prev,
           bodyType: analysis.bodyType,

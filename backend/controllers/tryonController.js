@@ -17,6 +17,18 @@ const fetchWithTimeout = async (url, options, timeoutMs = N8N_TIMEOUT) => {
   }
 }
 
+const safeJsonParse = async (res) => {
+  const text = await res.text()
+  if (!text || !text.trim()) {
+    throw new Error('Empty response body from n8n')
+  }
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error(`Invalid JSON from n8n: ${text.substring(0, 200)}`)
+  }
+}
+
 // Simple in-memory cache for status queries
 const statusCache = new Map()
 const CACHE_TTL = 2000 // 2 seconds cache to reduce DB load during polling
@@ -74,7 +86,12 @@ const uploadPhotos = async (req, res) => {
     })
 
     console.log('[uploadPhotos] n8n responded:', n8nRes.status)
-    const data = await n8nRes.json()
+    if (!n8nRes.ok) {
+      const errorText = await n8nRes.text().catch(() => '')
+      console.error('[uploadPhotos] n8n error body:', errorText.substring(0, 500))
+      throw new Error(`n8n upload failed with status ${n8nRes.status}`)
+    }
+    const data = await safeJsonParse(n8nRes)
     res.json(data)
   } catch (error) {
     console.error('uploadPhotos error:', error.message)
@@ -96,7 +113,12 @@ const calculateFit = async (req, res) => {
     })
 
     console.log('[calculateFit] n8n responded:', n8nRes.status)
-    const data = await n8nRes.json()
+    if (!n8nRes.ok) {
+      const errorText = await n8nRes.text().catch(() => '')
+      console.error('[calculateFit] n8n error body:', errorText.substring(0, 500))
+      throw new Error(`n8n fit failed with status ${n8nRes.status}`)
+    }
+    const data = await safeJsonParse(n8nRes)
     res.json(data)
   } catch (error) {
     console.error('calculateFit error:', error.message)
@@ -118,7 +140,12 @@ const startImageJob = async (req, res) => {
     })
 
     console.log('[startImageJob] n8n responded:', n8nRes.status)
-    const data = await n8nRes.json()
+    if (!n8nRes.ok) {
+      const errorText = await n8nRes.text().catch(() => '')
+      console.error('[startImageJob] n8n error body:', errorText.substring(0, 500))
+      throw new Error(`n8n start-image failed with status ${n8nRes.status}`)
+    }
+    const data = await safeJsonParse(n8nRes)
     res.json(data)
   } catch (error) {
     console.error('startImageJob error:', error.message)
