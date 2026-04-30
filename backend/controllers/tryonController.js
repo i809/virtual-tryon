@@ -132,6 +132,23 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
+    // For women products, override main_front_image in fit_result with blurred Cloudinary URL
+    // WF3 reads main_front_image from fit_result.prompt_variables
+    if (payload.blurred_garment_url && payload.category === 'women') {
+      if (payload.fit_result) {
+        if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+        payload.fit_result.prompt_variables.main_front_image = payload.blurred_garment_url
+        if (payload.fit_result.main) {
+          payload.fit_result.main.front_image = payload.blurred_garment_url
+        }
+      }
+      console.log('[startImageJob] Women product — overrode main_front_image with blurred URL:', payload.blurred_garment_url)
+    }
+
+    if (payload.category) {
+      console.log('[startImageJob] category:', payload.category)
+    }
+
     console.log('[startImageJob] Forwarding to n8n:', `${N8N}/tryon/start-image`)
     const n8nRes = await fetchWithTimeout(`${N8N}/tryon/start-image`, {
       method: 'POST',
