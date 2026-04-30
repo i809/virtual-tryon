@@ -75,7 +75,6 @@ const MyTryOns = () => {
   const [generatingImage, setGeneratingImage] = useState(null)
   const [videoPlaying, setVideoPlaying] = useState(false)
   const [videoProgress, setVideoProgress] = useState(0)
-  const [imageLoading, setImageLoading] = useState(false)
   const scrollRef = useRef(null)
   const videoRef = useRef(null)
   const pollingRef = useRef(null)
@@ -86,6 +85,7 @@ const MyTryOns = () => {
       return
     }
     fetchHistory()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated])
 
   useEffect(() => {
@@ -94,6 +94,7 @@ const MyTryOns = () => {
     }
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, token])
 
   const hasPending = tryons.some(t => t.status && t.status !== 'image_ready' && t.status !== 'failed')
@@ -104,6 +105,7 @@ const MyTryOns = () => {
       fetchHistory()
     }, 10000)
     return () => clearInterval(interval)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasPending, isAuthenticated])
 
   useEffect(() => {

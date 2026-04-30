@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { ShopContext } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
 import { toProxyUrl } from '../utils/urlUtils';
+import { preprocessFacePhoto, preprocessBodyPhoto } from '../utils/facePreprocess';
 
 const API_BASE = import.meta.env.VITE_BACKEND_URL
   ? `${import.meta.env.VITE_BACKEND_URL}/api/tryon`
@@ -78,7 +79,7 @@ const compressImage = (file, maxSizeMB = 10, maxWidth = 1920) => {
 const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const { products } = useContext(ShopContext);
   const { user, token, logout } = useAuth();
-
+  const isWomenProduct = product?.gender === 'women';
   // Session
   const [sessionId] = useState(() => `sess_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
 
@@ -90,6 +91,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const [bodyPhoto, setBodyPhoto] = useState(null);
   const [facePreview, setFacePreview] = useState(null);
   const [bodyPreview, setBodyPreview] = useState(null);
+  const [faceSkinTone, setFaceSkinTone] = useState(null);
 
   // MediaPipe
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -98,7 +100,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   // Measurements (pre-filled by MediaPipe, user can edit)
   const [measurements, setMeasurements] = useState({
     height: '',
-    gender: 'male',
+    gender: isWomenProduct ? 'female' : 'male',
     bodyType: 'regular',
     skinTone: 'medium',
     selectedSize: 'M'
@@ -110,8 +112,6 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const [showCompanionPicker, setShowCompanionPicker] = useState(false);
 
   // Server-side state (after WF1)
-  const [faceUrl, setFaceUrl] = useState(null);
-  const [bodyUrl, setBodyUrl] = useState(null);
   const [fitResult, setFitResult] = useState(null);
   const [companionFitResult, setCompanionFitResult] = useState(null);
 
@@ -126,14 +126,13 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   // Video generation (user-triggered)
   const [videoJobId, setVideoJobId] = useState(null);
   const [videoUrl, setVideoUrl] = useState(null);
-  const [videoStatus, setVideoStatus] = useState(null);
   const [videoProgress, setVideoProgress] = useState(0);
   const [videoProgressText, setVideoProgressText] = useState('');
   const [videoPlaying, setVideoPlaying] = useState(false);
 
   // Loading states
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isGeneratingVideo, setIsGeneratingVideo] = useState(false);
+  const [, setIsGenerating] = useState(false);
+  const [, setIsGeneratingVideo] = useState(false);
 
   // Polling refs
   const imagePollRef = useRef(null);
@@ -147,10 +146,20 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
       if (imagePollRef.current) clearInterval(imagePollRef.current);
       if (videoPollRef.current) clearInterval(videoPollRef.current);
       if (tipPollRef.current) clearInterval(tipPollRef.current);
-      if (facePreview) URL.revokeObjectURL(facePreview);
-      if (bodyPreview) URL.revokeObjectURL(bodyPreview);
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (facePreview) URL.revokeObjectURL(facePreview);
+    };
+  }, [facePreview]);
+
+  useEffect(() => {
+    return () => {
+      if (bodyPreview) URL.revokeObjectURL(bodyPreview);
+    };
+  }, [bodyPreview]);
 
   // Debug video URL changes
   useEffect(() => {
@@ -310,22 +319,40 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
       return;
     }
 
-    const compressed = await compressImage(file, 8, 1920);
-    const preview = URL.createObjectURL(compressed);
-
     if (type === 'face') {
-      if (facePreview) URL.revokeObjectURL(facePreview);
-      setFacePhoto(compressed);
-      setFacePreview(preview);
+      try {
+        const { blob, skinTone } = await preprocessFacePhoto(file);
+        const preprocessedFile = new File([blob], 'face.jpg', { type: 'image/jpeg' });
+        if (facePreview) URL.revokeObjectURL(facePreview);
+        setFacePhoto(preprocessedFile);
+        setFacePreview(URL.createObjectURL(preprocessedFile));
+        setFaceSkinTone(skinTone);
+      } catch (err) {
+        console.warn('Face preprocessing failed, using compressed file:', err.message);
+        const compressed = await compressImage(file, 8, 1920);
+        if (facePreview) URL.revokeObjectURL(facePreview);
+        setFacePhoto(compressed);
+        setFacePreview(URL.createObjectURL(compressed));
+      }
     } else {
-      if (bodyPreview) URL.revokeObjectURL(bodyPreview);
-      setBodyPhoto(compressed);
-      setBodyPreview(preview);
+      try {
+        const blob = await preprocessBodyPhoto(file);
+        const preprocessedFile = new File([blob], 'body.jpg', { type: 'image/jpeg' });
+        if (bodyPreview) URL.revokeObjectURL(bodyPreview);
+        setBodyPhoto(preprocessedFile);
+        setBodyPreview(URL.createObjectURL(preprocessedFile));
+      } catch (err) {
+        console.warn('Body preprocessing failed, using compressed file:', err.message);
+        const compressed = await compressImage(file, 8, 1920);
+        if (bodyPreview) URL.revokeObjectURL(bodyPreview);
+        setBodyPhoto(compressed);
+        setBodyPreview(URL.createObjectURL(compressed));
+      }
 
       setIsAnalyzing(true);
       setAnalysisDone(false);
       try {
-        const analysis = await analyzeBody(compressed);
+        const analysis = await analyzeBody(bodyPhoto || file);
         setMeasurements(prev => ({
           ...prev,
           bodyType: analysis.bodyType,
@@ -431,8 +458,6 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
         body: formData
       });
 
-      setFaceUrl(wf1.face_url);
-      setBodyUrl(wf1.body_url);
       setImageProgressText('Calculating your fit...');
       setImageProgress(15);
 
@@ -446,14 +471,15 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
         confirmed_height: parseInt(measurements.height),
         body_type: measurements.bodyType,
         gender: measurements.gender,
-        skin_tone: measurements.skinTone,
+        skin_tone: faceSkinTone || measurements.skinTone,
         product_id: product.shopify_id,
         companion_id: companionProduct ? companionProduct.shopify_id : null,
         selected_size: fit?.recommendedSize,
         selected_companion_size: companionSize,
         chest: null,
         waist: null,
-        hip: null
+        hip: null,
+        category: isWomenProduct ? 'women' : undefined
       };
 
       setFitResult(fit);
@@ -497,7 +523,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
               aesthetic: product.aesthetic,
               body_type: measurements.bodyType,
               gender: measurements.gender,
-              skin_tone: measurements.skinTone,
+              skin_tone: faceSkinTone || measurements.skinTone,
               height: parseInt(measurements.height),
               size: fitToSend?.recommendedSize || 'M',
               fit_label: fitToSend?.fitLabel || 'Ideal',
@@ -521,7 +547,8 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
         companion_id: companionProduct ? companionProduct.shopify_id : null,
         face_url: wf1.face_url,
         body_url: wf1.body_url,
-        fit_result: fitWithMeta
+        fit_result: fitWithMeta,
+        category: isWomenProduct ? 'women' : undefined
       };
 
       const wf3 = await fetchWithRetry(`${API_BASE}/start-image`, {
@@ -612,7 +639,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
     return () => {
       if (tipPollRef.current) clearInterval(tipPollRef.current);
     };
-  }, [imageJobId, imageStatus, stylingTip]);
+  }, [imageJobId, imageStatus, stylingTip, token]);
 
   // ==========================================================================
   // TOGGLE VIDEO PLAY/PAUSE
@@ -676,8 +703,6 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
         );
         console.log('[Video Poll]', attempts, JSON.stringify(data));
         console.log('[Video Poll] status:', data.status, 'video_url:', data.video_url);
-        setVideoStatus(data.status);
-
         if (data.status === 'video_ready') {
           if (data.video_url && isValidVideoUrl(data.video_url)) {
             clearInterval(videoPollRef.current);
@@ -733,12 +758,12 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
     <div className="relative">
       <div
         onClick={() => document.getElementById(`${type}-input`).click()}
-        className={`border rounded-sm p-6 text-center cursor-pointer transition-all duration-300 ${preview ? 'border-gray-800 bg-white' : 'border-gray-300 bg-gray-50 hover:border-gray-600 hover:bg-white'}`}
+        className={`border rounded-sm p-4 sm:p-6 text-center cursor-pointer transition-all duration-300 min-h-[180px] sm:min-h-[220px] flex items-center justify-center ${preview ? 'border-gray-800 bg-white' : 'border-gray-300 bg-gray-50 hover:border-gray-600 hover:bg-white'}`}
       >
         {preview ? (
-          <img src={preview} alt={label} className="w-full h-48 object-cover" />
+          <img src={preview} alt={label} className="w-full h-auto max-h-[180px] sm:max-h-[220px] object-contain" />
         ) : (
-          <div className="py-10">
+          <div className="py-8 sm:py-10">
             <p className="text-xs tracking-[0.3em] uppercase text-gray-400 mb-3">{label}</p>
             <p className="text-[10px] tracking-widest uppercase text-gray-300">Click to upload</p>
           </div>
@@ -747,7 +772,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
       {preview && (
         <button
           onClick={(e) => { e.stopPropagation(); clearPhoto(type); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-black text-white rounded-full text-xs flex items-center justify-center hover:bg-gray-800 transition"
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-8 sm:h-8 bg-black text-white rounded-full text-xs flex items-center justify-center hover:bg-gray-800 transition"
         >
           ✕
         </button>
@@ -818,17 +843,19 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
           />
         </div>
 
-        <div>
-          <label className="block text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-3">Gender</label>
-          <div className="flex gap-3">
-            {['male', 'female'].map(g => (
-              <button key={g}
-                onClick={() => setMeasurements({ ...measurements, gender: g })}
-                className={`flex-1 py-4 rounded-sm text-xs tracking-[0.2em] uppercase transition ${measurements.gender === g ? 'bg-black text-white' : 'bg-white text-gray-600 border border-gray-300 hover:border-gray-600'}`}
-              >{g}</button>
-            ))}
+        {!isWomenProduct && (
+          <div>
+            <label className="block text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-3">Gender</label>
+            <div className="flex gap-3">
+              {['male', 'female'].map(g => (
+                <button key={g}
+                  onClick={() => setMeasurements({ ...measurements, gender: g })}
+                  className={`flex-1 py-4 rounded-sm text-xs tracking-[0.2em] uppercase transition ${measurements.gender === g ? 'bg-black text-white' : 'bg-white text-gray-600 border border-gray-300 hover:border-gray-600'}`}
+                >{g}</button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div>
           <label className="block text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-3">Body Type</label>
@@ -907,67 +934,69 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
           </div>
         </div>
 
-        <div className="mb-6 sm:mb-8">
-          {companionProduct ? (
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 sm:p-6 bg-gray-50 relative">
-              <img src={companionProduct.image[0]} alt={companionProduct.name} className="w-full sm:w-24 h-32 sm:h-32 object-cover" />
-              <div className="flex-1">
-                <p className="text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-1">Paired With</p>
-                <p className="font-serif text-lg text-gray-900 mb-1">{companionProduct.name}</p>
-                <div className="flex gap-3 mb-3">
-                  {['S', 'M', 'L', 'XL'].map(sz => (
-                    <button key={sz}
-                      onClick={() => setCompanionSize(sz)}
-                      className={`w-10 h-10 text-xs tracking-wider ${companionSize === sz ? 'bg-black text-white' : 'bg-white text-gray-600 border border-gray-300'}`}
-                    >{sz}</button>
-                  ))}
-                </div>
-                {companionFitResult && (
-                  <span className="text-[10px] tracking-widest uppercase px-3 py-1 bg-gray-800 text-white">
-                    {companionFitResult.fitLabel || 'Ideal'}
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={() => { setCompanionProduct(null); setCompanionFitResult(null); }}
-                className="absolute top-3 right-3 w-7 h-7 bg-gray-300 text-gray-600 rounded-full text-xs flex items-center justify-center hover:bg-gray-400"
-              >✕</button>
-            </div>
-          ) : (
-            <div>
-              {!showCompanionPicker ? (
-                <button
-                  onClick={() => setShowCompanionPicker(true)}
-                  className="w-full py-4 text-xs tracking-[0.3em] uppercase border border-dashed border-gray-400 text-gray-500 hover:border-gray-600 hover:text-gray-700 transition"
-                >
-                  + Add a Companion Garment
-                </button>
-              ) : (
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <p className="text-[10px] tracking-[0.3em] uppercase text-gray-400">Select Companion</p>
-                    <button onClick={() => setShowCompanionPicker(false)} className="text-xs text-gray-400 hover:text-gray-700">Cancel</button>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-64 overflow-y-auto">
-                    {companionOptions.map(p => (
-                      <button key={p._id}
-                        onClick={() => {
-                          setCompanionProduct(p);
-                          setCompanionSize('M');
-                          setShowCompanionPicker(false);
-                        }}
-                        className="text-left border border-gray-200 hover:border-gray-600 transition p-2"
-                      >
-                        <img src={p.image[0]} alt={p.name} className="w-full h-24 object-cover mb-2" />
-                        <p className="text-[10px] tracking-wider uppercase text-gray-700 leading-tight">{p.name}</p>
-                      </button>
+        {!isWomenProduct && (
+          <div className="mb-6 sm:mb-8">
+            {companionProduct ? (
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 sm:p-6 bg-gray-50 relative">
+                <img src={companionProduct.image[0]} alt={companionProduct.name} className="w-full sm:w-24 h-32 sm:h-32 object-cover" />
+                <div className="flex-1">
+                  <p className="text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-1">Paired With</p>
+                  <p className="font-serif text-lg text-gray-900 mb-1">{companionProduct.name}</p>
+                  <div className="flex gap-3 mb-3">
+                    {['S', 'M', 'L', 'XL'].map(sz => (
+                      <button key={sz}
+                        onClick={() => setCompanionSize(sz)}
+                        className={`w-10 h-10 text-xs tracking-wider ${companionSize === sz ? 'bg-black text-white' : 'bg-white text-gray-600 border border-gray-300'}`}
+                      >{sz}</button>
                     ))}
                   </div>
+                  {companionFitResult && (
+                    <span className="text-[10px] tracking-widest uppercase px-3 py-1 bg-gray-800 text-white">
+                      {companionFitResult.fitLabel || 'Ideal'}
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
-        </div>
+                <button
+                  onClick={() => { setCompanionProduct(null); setCompanionFitResult(null); }}
+                  className="absolute top-3 right-3 w-7 h-7 bg-gray-300 text-gray-600 rounded-full text-xs flex items-center justify-center hover:bg-gray-400"
+                >✕</button>
+              </div>
+            ) : (
+              <div>
+                {!showCompanionPicker ? (
+                  <button
+                    onClick={() => setShowCompanionPicker(true)}
+                    className="w-full py-4 text-xs tracking-[0.3em] uppercase border border-dashed border-gray-400 text-gray-500 hover:border-gray-600 hover:text-gray-700 transition"
+                  >
+                    + Add a Companion Garment
+                  </button>
+                ) : (
+                  <div>
+                    <div className="flex justify-between items-center mb-4">
+                      <p className="text-[10px] tracking-[0.3em] uppercase text-gray-400">Select Companion</p>
+                      <button onClick={() => setShowCompanionPicker(false)} className="text-xs text-gray-400 hover:text-gray-700">Cancel</button>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-64 overflow-y-auto">
+                      {companionOptions.map(p => (
+                        <button key={p._id}
+                          onClick={() => {
+                            setCompanionProduct(p);
+                            setCompanionSize('M');
+                            setShowCompanionPicker(false);
+                          }}
+                          className="text-left border border-gray-200 hover:border-gray-600 transition p-2"
+                        >
+                          <img src={p.image[0]} alt={p.name} className="w-full h-24 object-cover mb-2" />
+                          <p className="text-[10px] tracking-wider uppercase text-gray-700 leading-tight">{p.name}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mb-8">
           <div className="flex justify-between text-[10px] tracking-widest uppercase text-gray-400 mb-2">
@@ -1212,7 +1241,6 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
               setImageJobId(null);
               setVideoJobId(null);
               setImageStatus(null);
-              setVideoStatus(null);
               setStylingTip(null);
             }}
             className="w-full border border-gray-300 py-4 text-xs tracking-[0.3em] uppercase hover:bg-gray-50 transition"
@@ -1238,11 +1266,27 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
       <div className="bg-white w-full sm:max-w-2xl sm:rounded-sm max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="flex justify-between items-center px-4 sm:px-10 py-4 sm:py-5 border-b border-gray-200 sticky top-0 bg-white z-10">
           <h2 className="font-serif text-base sm:text-lg tracking-[0.15em] sm:tracking-[0.2em] uppercase text-gray-900">Virtual Try-On</h2>
-          <div className="flex items-center gap-3">
-            {screen === 4 && onMinimize && (
-              <button onClick={onMinimize} className="text-gray-400 hover:text-gray-800 text-xs tracking-widest uppercase transition">Minimize</button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {onMinimize && (
+              <button
+                onClick={onMinimize}
+                className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-gray-800 hover:text-gray-900 transition"
+                title="Minimize"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 12H6" />
+                </svg>
+              </button>
             )}
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-800 text-xs sm:text-sm tracking-widest uppercase transition">Close &times;</button>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-gray-800 hover:text-gray-900 transition"
+              title="Close"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         </div>
         {screen === 1 && renderScreen1()}

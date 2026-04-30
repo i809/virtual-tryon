@@ -440,6 +440,212 @@ const ALL_PRODUCTS = [
     aesthetic: "smart-casual", fabric_type: "cotton canvas", fabric_stretch: 0.02,
     size_chart: SHACKET_SIZE, variants: V(true, true, true, true),
     tryon_enabled: true, styled_with: []
+  },
+
+  // WOMEN - TOPS (8)
+  {
+    _id: "w01", shopify_id: 8035321381044,
+    name: "Asymmetric Structured Top",
+    description: "This sleek black top features a striking asymmetric neckline.",
+    image: ["/images/women/tops/ASYMMETRIC_STRUCTURED_TOP.jpg", "/images/women/tops/ASYMMETRIC_STRUCTURED_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w02", shopify_id: 8035321479348,
+    name: "Asymmetric Collar Knit Top",
+    description: "Fitted short-sleeve top with distinctive asymmetric buttoned collar.",
+    image: ["/images/women/tops/ASYMMETRIC_COLLAR_KNIT_TOP.jpg", "/images/women/tops/ASYMMETRIC_COLLAR_KNIT_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w03", shopify_id: 8035321610420,
+    name: "Contrast Panel Long Sleeve Top",
+    description: "Fitted long-sleeve top with bold contrast paneling.",
+    image: ["/images/women/tops/CONTRAST_PANEL_LONG_SLEEVE_TOP.jpg", "/images/women/tops/CONTRAST_PANEL_LONG_SLEEVE_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w04", shopify_id: 8035321577652,
+    name: "High Neck Panelled Top",
+    description: "Long-sleeve top with structured high neckline.",
+    image: ["/images/women/tops/HIGH_NECK_PANELLED_TOP.jpg", "/images/women/tops/HIGH_NECK_PANELLED_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w05", shopify_id: 8035321544884,
+    name: "Mandarin Collar Structured Snap Top",
+    description: "Structured long-sleeve top with high neckline.",
+    image: ["/images/women/tops/MANDARIN_COLLAR__STRUCTURED_SNAP_TOP.jpg", "/images/women/tops/MANDARIN_COLLAR__STRUCTURED_SNAP_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w06", shopify_id: 8035321512116,
+    name: "Off-Shoulder Knit Top",
+    description: "Fitted off-shoulder top with clean neckline.",
+    image: ["/images/women/tops/OFF_SHOULDER_KNIT_TOP.jpg", "/images/women/tops/OFF_SHOULDER_KNIT_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w07", shopify_id: 8035321446580,
+    name: "Striped Mandarin Collar Shirt",
+    description: "Tailored short-sleeve shirt with structured mandarin collar.",
+    image: ["/images/women/tops/STRIPED_MANDARIN_COLLAR_SHIRT.jpg", "/images/women/tops/STRIPED_MANDARIN_COLLAR_SHIRT_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 52, shoulder: 47, garment_length: 66 }, S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w08", shopify_id: 8035321413812,
+    name: "Wrap Collar Tailored Top",
+    description: "Structured sleeveless top with wrap-style front.",
+    image: ["/images/women/tops/WRAP_COLLAR_TAILORED_TOP.jpg", "/images/women/tops/WRAP_COLLAR_TAILORED_TOP_back.jpg"],
+    category: "Tops", product_type: "women_top", gender: "women", bestseller: false,
+    size_chart: { S: { chest_flat: 55, shoulder: 49, garment_length: 68.5 }, M: { chest_flat: 58, shoulder: 50.5, garment_length: 70.5 }, L: { chest_flat: 61, shoulder: 52, garment_length: 72.5 }, XL: { chest_flat: 65, shoulder: 54, garment_length: 75.5 } },
+    variants: [{ size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }, { size: "XL", available: true }],
+    tryon_enabled: true
+  },
+
+  // WOMEN - BOTTOMS (6)
+  {
+    _id: "w09", shopify_id: 8035321970868,
+    name: "Straight Leg Trousers",
+    description: "High waist straight leg silhouette.",
+    image: ["/images/women/bottoms/STRAIGHT_LEG_TROUSERS.jpg", "/images/women/bottoms/STRAIGHT_LEG_TROUSERS_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, inseam: 80 }, S: { waist: 71, hip: 96, inseam: 82 }, M: { waist: 76, hip: 101, inseam: 84 }, L: { waist: 81, hip: 106, inseam: 86 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w10", shopify_id: 8035322003636,
+    name: "High Waist Tailored Trousers",
+    description: "High-waisted with clean panel detailing.",
+    image: ["/images/women/bottoms/HIGH_WAIST_TAILORED_TROUSERS.jpg", "/images/women/bottoms/HIGH_WAIST_TAILORED_TROUSERS_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, inseam: 80 }, S: { waist: 71, hip: 96, inseam: 82 }, M: { waist: 76, hip: 101, inseam: 84 }, L: { waist: 81, hip: 106, inseam: 86 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w11", shopify_id: 8035321938100,
+    name: "Ruffle Hem Midi Skirt",
+    description: "Midi skirt with soft gathered ruffle hem.",
+    image: ["/images/women/bottoms/RUFFLE_HEM_MIDI_SKIRT.jpg", "/images/women/bottoms/RUFFLE_HEM_MIDI_SKIRT_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, length: 70 }, S: { waist: 71, hip: 96, length: 72 }, M: { waist: 76, hip: 101, length: 74 }, L: { waist: 81, hip: 106, length: 76 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w12", shopify_id: 8035321905332,
+    name: "Asymmetric Button Midi Skirt",
+    description: "Tailored midi skirt with asymmetric button front.",
+    image: ["/images/women/bottoms/ASYMMETRIC_BUTTON_MIDI_SKIRT.jpg", "/images/women/bottoms/ASYMMETRIC_BUTTON_MIDI_SKIRT_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, length: 70 }, S: { waist: 71, hip: 96, length: 72 }, M: { waist: 76, hip: 101, length: 74 }, L: { waist: 81, hip: 106, length: 76 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w13", shopify_id: 8035321872564,
+    name: "Panelled Midi Skirt",
+    description: "Tailored midi skirt with sculpted panel seams.",
+    image: ["/images/women/bottoms/PANELLED_MIDI_SKIRT.jpg", "/images/women/bottoms/PANELLED_MIDI_SKIRT_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, length: 70 }, S: { waist: 71, hip: 96, length: 72 }, M: { waist: 76, hip: 101, length: 74 }, L: { waist: 81, hip: 106, length: 76 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w14", shopify_id: 8035321839796,
+    name: "Draped Midi Skirt",
+    description: "Midi skirt with flattering draped overlay.",
+    image: ["/images/women/bottoms/DRAPED_MIDI_SKIRT.jpg", "/images/women/bottoms/DRAPED_MIDI_SKIRT_back.jpg"],
+    category: "Bottoms", product_type: "women_bottom", gender: "women", bestseller: false,
+    size_chart: { XS: { waist: 66, hip: 91, length: 70 }, S: { waist: 71, hip: 96, length: 72 }, M: { waist: 76, hip: 101, length: 74 }, L: { waist: 81, hip: 106, length: 76 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+
+  // WOMEN - DRESSES (6)
+  {
+    _id: "w15", shopify_id: 8035321643188,
+    name: "High Neck Cap Sleeve Midi Dress",
+    description: "Elegant midi dress with refined high neckline.",
+    image: ["/images/women/dresses/HIGH_NECK_CAP_SLEEVE_MIDI_DRESS.jpg", "/images/women/dresses/HIGH_NECK_CAP_SLEEVE_MIDI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { S: { chest_flat: 77, waist: 63, hip: 89, length: 115 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 117 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 119 }, XL: { chest_flat: 92, waist: 78, hip: 104, length: 121 } },
+    variants: [{ size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }, { size: "XL", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w16", shopify_id: 8035321675956,
+    name: "Colour Block Scoop Neck Midi Dress",
+    description: "Sleeveless midi dress with scoop neckline.",
+    image: ["/images/women/dresses/COLOUR_BLOCK_SCOOP_NECK_MIDI_DRESS.jpg", "/images/women/dresses/COLOUR_BLOCK_SCOOP_NECK_MIDI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { S: { chest_flat: 77, waist: 63, hip: 89, length: 115 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 117 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 119 }, XL: { chest_flat: 92, waist: 78, hip: 104, length: 121 } },
+    variants: [{ size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }, { size: "XL", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w17", shopify_id: 8035321708724,
+    name: "High Neck Structured Midi Dress",
+    description: "Refined midi dress with sleek high neckline.",
+    image: ["/images/women/dresses/HIGH_NECK_STRUCTURED_MIDI_DRESS.jpg", "/images/women/dresses/HIGH_NECK_STRUCTURED_MIDI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { S: { chest_flat: 77, waist: 63, hip: 89, length: 115 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 117 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 119 } },
+    variants: [{ size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w18", shopify_id: 8035321774260,
+    name: "High Neck Structured Mini Dress",
+    description: "Long-sleeve mini dress with sculpted panel detailing.",
+    image: ["/images/women/dresses/HIGH_NECK_STRUCTURED_MINI_DRESS.jpg", "/images/women/dresses/HIGH_NECK_STRUCTURED_MINI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, S: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 92 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 94 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w19", shopify_id: 8035321807028,
+    name: "High Neck Tailored Mini Dress",
+    description: "Sleeveless mini dress with refined high neckline.",
+    image: ["/images/women/dresses/HIGH_NECK_TAILORED_MINI_DRESS.jpg", "/images/women/dresses/HIGH_NECK_TAILORED_MINI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, S: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 92 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 94 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
+  },
+  {
+    _id: "w20", shopify_id: 8035321741492,
+    name: "Sleeveless Button Detail Mini Dress",
+    description: "Sleek sleeveless mini dress with button detailing.",
+    image: ["/images/women/dresses/SLEEVELESS_BUTTON_DETAIL_MINI_DRESS.jpg", "/images/women/dresses/SLEEVELESS_BUTTON_DETAIL_MINI_DRESS_back.jpg"],
+    category: "Dresses", product_type: "women_dress", gender: "women", bestseller: false,
+    size_chart: { XS: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, S: { chest_flat: 77, waist: 63, hip: 89, length: 90 }, M: { chest_flat: 82, waist: 68, hip: 94, length: 92 }, L: { chest_flat: 87, waist: 73, hip: 99, length: 94 } },
+    variants: [{ size: "XS", available: true }, { size: "S", available: true }, { size: "M", available: true }, { size: "L", available: true }],
+    tryon_enabled: true
   }
 ];
 
@@ -447,9 +653,10 @@ const ShopContextProvider = (props) => {
   const [search, setSearch] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [products] = useState(ALL_PRODUCTS);
+  const womenProducts = ALL_PRODUCTS.filter(p => p.gender === 'women');
 
   return (
-    <ShopContext.Provider value={{ products, search, setSearch, showSearch, setShowSearch }}>
+    <ShopContext.Provider value={{ products, womenProducts, search, setSearch, showSearch, setShowSearch }}>
       {props.children}
     </ShopContext.Provider>
   );

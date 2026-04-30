@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Collection from './pages/Collection'
+import Women from './pages/Women'
 import Product from './pages/Product'
 import MyTryOns from './pages/MyTryOns'
 import Navbar from './components/Navbar'
@@ -41,6 +42,7 @@ const App = () => {
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/collection' element={<Collection />} />
+          <Route path='/women' element={<Women />} />
           <Route path='/product/:productId' element={<Product />} />
           <Route path='/my-tryons' element={<ProtectedRoute><MyTryOns /></ProtectedRoute>} />
         </Routes>

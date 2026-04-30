@@ -3,30 +3,76 @@
 ## Project Overview
 
 **Merfee** — Premium fashion showcase with AI Virtual Try-On.
-- React + Vite + Tailwind CSS
-- No backend — static product data in ShopContext
+- React 18 + Vite + Tailwind CSS (frontend)
+- Express backend on port 4000 (proxy via Vite dev server)
 - AI Try-On via MediaPipe (client-side) + n8n webhooks (server-side)
+
+---
+
+## Monorepo Packages
+
+| Package | Location | Stack | Entrypoint |
+|---------|----------|-------|------------|
+| frontend | `frontend/` | React 18, Vite, Tailwind | `src/main.jsx` → `src/App.jsx` |
+| backend | `backend/` | Express, Mongoose, Cloudinary | `server.js` |
+| shopify-tryon | `shopify-tryon/` | Vanilla JS modal for Shopify | `merfee-tryon.js` |
+
+Root scripts use `concurrently`. `admin` referenced in root `package.json` but directory does not exist.
 
 ---
 
 ## Build & Dev Commands
 
 ```bash
-cd "forever-full-stack copy/frontend" && npm run dev
-# Or: cd frontend && npm run dev
+# Install everything
+npm run install-all        # root installs deps + frontend + backend
+
+# Dev (concurrent frontend + backend)
+npm run dev                # from root
+
+# Or run separately
+cd frontend && npm run dev      # Vite dev server (port 5173 by default)
+cd backend && npm run server    # nodemon on port 4000 (kills existing 4000 first)
+
+# Frontend only
+cd frontend && npm run build    # vite build
+cd frontend && npm run lint     # eslint . --ext js,jsx
+cd frontend && npm run preview  # vite preview
 ```
 
 ---
 
-## Virtual Try-On Flow (per merfee_pipeline.md)
+## Vite Dev Proxy
 
-```
-Screen 1: Upload Photos → MediaPipe runs locally (~200ms)
-Screen 2: Review Measurements → user corrects estimates
-Screen 3: Confirm → click "Generate Look"
-Screen 4: WF1→WF2→WF3→poll WF6 → show image
-          User clicks "Generate Video" → WF7→poll WF9 → show video
-```
+`frontend/vite.config.js` proxies during dev:
+- `/api` → `http://localhost:4000`
+- `/r2-video` → `https://pub-4b27a467832246649c29ec5594ab497a.r2.dev` (with CORS header injection)
+
+Production build does **not** include this proxy — backend/r2 calls must be routed externally.
+
+---
+
+## App Routes (`frontend/src/App.jsx`)
+
+| Route | Page | Notes |
+|-------|------|-------|
+| `/` | Home | |
+| `/collection` | Collection | |
+| `/women` | Women | |
+| `/product/:productId` | Product | |
+| `/my-tryons` | MyTryOns | `<ProtectedRoute>` wrapper |
+
+Global providers: `TryOnProvider` (context), `ToastContainer`, `Navbar`, `SearchBar`, `Footer`, `TryOnPortal` (modal).
+
+---
+
+## Virtual Try-On Flow
+
+1. Upload Photos → MediaPipe runs locally (~200ms)
+2. Review Measurements → user corrects estimates
+3. Confirm → click "Generate Look"
+4. Image pipeline: WF1 → WF2 → WF3 → poll WF6 → show image
+5. Video pipeline: click "Generate Video" → WF7 → poll WF9 → show video
 
 ---
 
@@ -45,7 +91,7 @@ Screen 4: WF1→WF2→WF3→poll WF6 → show image
 
 ## Product Data Structure
 
-Each product includes full metadata from collection_merfee JSON files:
+Products live in `frontend/src/context/ShopContext.jsx` (static, 40 items). Each product:
 
 ```javascript
 {
@@ -55,9 +101,9 @@ Each product includes full metadata from collection_merfee JSON files:
   description: "Premium copy...",
   image: ["/images/.../front.jpg", "/images/.../back.jpg"],
   category: "Trousers",
-  product_type: "trousers",      // from Shopify: trousers|shirt|t-shirt|overshirt
+  product_type: "trousers",      // trousers | shirt | t-shirt | overshirt
   bestseller: true,
-  size_chart: { S: { inseam: 72, waist: 80 }, M: {...}, L: {...}, XL: {...} },
+  size_chart: { S: { inseam: 72, waist: 80 }, ... },
   variants: [{ size: "S", available: true }, ...]
 }
 ```
@@ -67,9 +113,7 @@ Each product includes full metadata from collection_merfee JSON files:
 | Category | Fields |
 |----------|--------|
 | Trousers | `inseam`, `waist`, `rising_length` |
-| Shirts | `chest_flat`, `shoulder`, `garment_length` |
-| T-Shirts | `chest_flat`, `shoulder`, `garment_length` |
-| Overshirts | `chest_flat`, `shoulder`, `garment_length` |
+| Shirts / T-Shirts / Overshirts | `chest_flat`, `shoulder`, `garment_length` |
 
 ---
 
@@ -104,7 +148,7 @@ Each product includes full metadata from collection_merfee JSON files:
   "companion_id": null,
   "face_url": "https://r2.merfee.in/...",
   "body_url": "https://r2.merfee.in/...",
-  "fit_result": { ...WF2 response... }
+  "fit_result": { /* WF2 response */ }
 }
 ```
 
@@ -116,30 +160,8 @@ Each product includes full metadata from collection_merfee JSON files:
   "product_id": 7916116115636,
   "product_type": "trousers",
   "product_name": "Charcoal Relaxed Unisex Trousers",
-  "fit_result": { ...WF2 response... }
+  "fit_result": { /* WF2 response */ }
 }
-```
-
----
-
-## Project Structure
-
-```
-frontend/src/
-├── App.jsx                    # Routes: /, /collection, /product/:productId
-├── context/ShopContext.jsx    # 40 products with full metadata
-├── pages/Home.jsx, Collection.jsx, Product.jsx
-├── components/
-│   ├── Navbar.jsx, Hero.jsx, Footer.jsx
-│   ├── ProductItem.jsx        # Product card + Try It On button
-│   ├── VirtualTryOn.jsx       # 4-screen modal (MediaPipe + n8n webhooks)
-│   └── ...
-
-collection_merfee/
-├── trousers/   (6 products, each with JSON + front.jpg + back.jpg)
-├── shirt/      (17 products, each with JSON + front.jpg + back.jpg)
-├── tshirts/    (14 products, each with JSON + front.jpg + back.jpg)
-└── overshirt/  (3 products, each with JSON + front.jpg + back.jpg)
 ```
 
 ---
@@ -147,8 +169,30 @@ collection_merfee/
 ## Code Style
 
 - ES modules, no TypeScript
-- Tailwind CSS exclusively
-- Black/white aesthetic
+- Tailwind CSS exclusively; black/white aesthetic
 - `const`/`let` only, async/await preferred
 - Fetch API with retry (3 attempts, exponential backoff)
 - MediaPipe loaded via CDN, runs in browser
+
+---
+
+## Project Structure (key files)
+
+```
+frontend/src/
+├── App.jsx                    # Routes
+├── context/ShopContext.jsx    # 40 products + metadata
+├── context/TryOnContext.jsx   # Try-on modal state
+├── pages/                     # Home, Collection, Women, Product, MyTryOns
+├── components/
+│   ├── VirtualTryOn.jsx       # 4-screen modal (MediaPipe + n8n webhooks)
+│   ├── ProductItem.jsx        # Product card + Try It On button
+│   ├── Navbar.jsx, Footer.jsx, SearchBar.jsx
+│   └── ...
+
+collection_merfee/
+├── trousers/   (6 products: JSON + front.jpg + back.jpg)
+├── shirt/      (17 products)
+├── tshirts/    (14 products)
+└── overshirt/  (3 products)
+```

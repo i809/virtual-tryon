@@ -25,6 +25,10 @@ const Navbar = () => {
           <p>Collection</p>
           <hr className='w-2/4 border-none h-[1.5px] bg-gray-700 hidden' />
         </NavLink>
+        <NavLink to='/women' className='flex flex-col items-center gap-1'>
+          <p>Women</p>
+          <hr className='w-2/4 border-none h-[1.5px] bg-gray-700 hidden' />
+        </NavLink>
         {isAuthenticated && (
           <NavLink to='/my-tryons' className='flex flex-col items-center gap-1'>
             <p>My Try-Ons</p>
@@ -92,6 +96,7 @@ const Navbar = () => {
           </div>
           <NavLink onClick={() => setVisible(false)} className='py-3 pl-6 border tracking-widest' to='/'>HOME</NavLink>
           <NavLink onClick={() => setVisible(false)} className='py-3 pl-6 border tracking-widest' to='/collection'>COLLECTION</NavLink>
+          <NavLink onClick={() => setVisible(false)} className='py-3 pl-6 border tracking-widest' to='/women'>WOMEN</NavLink>
           {isAuthenticated && (
             <NavLink onClick={() => setVisible(false)} className='py-3 pl-6 border tracking-widest' to='/my-tryons'>MY TRY-ONS</NavLink>
           )}
