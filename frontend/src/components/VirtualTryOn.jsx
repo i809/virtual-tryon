@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useContext } from 'react';
 import { toast } from 'react-toastify';
 import { ShopContext } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
+import { useTryOn } from '../context/TryOnContext';
 import { toProxyUrl } from '../utils/urlUtils';
 import { preprocessFacePhoto, preprocessBodyPhoto } from '../utils/facePreprocess';
 
@@ -79,6 +80,7 @@ const compressImage = (file, maxSizeMB = 10, maxWidth = 1920) => {
 const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
   const { products } = useContext(ShopContext);
   const { user, token, logout } = useAuth();
+  const { updateGeneration } = useTryOn();
   const isWomenProduct = product?.gender === 'women';
   // Session
   const [sessionId] = useState(() => `sess_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
@@ -443,6 +445,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
     setIsGenerating(true);
     setImageProgressText('Uploading your photos...');
     setImageProgress(5);
+    updateGeneration('generating', { progress: 5, text: 'Uploading your photos...' });
 
     try {
       // WF1 — Upload photos
@@ -591,24 +594,31 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
           setImageProgress(100);
           setImageProgressText('Your look is ready!');
           setIsGenerating(false);
+          updateGeneration('completed', { imageUrl: data.image_url, progress: 100, text: 'Your look is ready!' });
           toast.success('Image generated!');
         } else if (data.status === 'failed') {
           clearInterval(imagePollRef.current);
           setImageProgressText('Generation failed. Try again.');
           setIsGenerating(false);
+          updateGeneration('failed', { text: 'Generation failed. Try again.' });
           toast.error('Generation failed');
         } else if (data.status === 'processing') {
-          // continue polling
+          updateGeneration('generating', { progress: Math.min(25 + attempts * 3, 95), text: 'Processing...' });
         } else if (attempts >= 60) {
           clearInterval(imagePollRef.current);
           setImageProgressText('Timeout. Please try again.');
           setIsGenerating(false);
+          updateGeneration('failed', { text: 'Timeout. Please try again.' });
         } else {
           const elapsed = attempts * 3;
-          if (elapsed < 5) { setImageProgressText('Preparing your photos...'); setImageProgress(25 + elapsed); }
-          else if (elapsed < 15) { setImageProgressText('Placing the garment on you...'); setImageProgress(35 + elapsed); }
-          else if (elapsed < 25) { setImageProgressText('Adding finishing touches...'); setImageProgress(55 + elapsed); }
-          else { setImageProgressText('Almost there...'); setImageProgress(80 + Math.min(elapsed - 25, 15)); }
+          let progressText = 'Preparing your photos...';
+          let progress = 25 + elapsed;
+          if (elapsed >= 5) { progressText = 'Placing the garment on you...'; progress = 35 + elapsed; }
+          if (elapsed >= 15) { progressText = 'Adding finishing touches...'; progress = 55 + elapsed; }
+          if (elapsed >= 25) { progressText = 'Almost there...'; progress = 80 + Math.min(elapsed - 25, 15); }
+          setImageProgressText(progressText);
+          setImageProgress(progress);
+          updateGeneration('generating', { progress, text: progressText });
         }
       } catch (err) {
         if (err.message !== 'Unauthorized') console.error('Image poll error:', err);
@@ -713,6 +723,7 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
             setVideoProgress(100);
             setVideoProgressText('Video ready!');
             setIsGeneratingVideo(false);
+            updateGeneration('completed', { videoUrl: data.video_url, progress: 100, text: 'Video ready!' });
             toast.success('Video generated!');
           } else if (data.video_url) {
             readyWithoutUrlCount++;
@@ -1272,22 +1283,25 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
             {onMinimize && (
               <button
                 onClick={onMinimize}
-                className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-gray-800 hover:text-gray-900 transition"
+                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-gray-100 text-gray-700 hover:bg-black hover:text-white transition text-xs tracking-widest uppercase font-medium"
                 title="Minimize"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 12H6" />
+                  <rect x="4" y="4" width="16" height="16" rx="2" strokeWidth={2} />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h8" />
                 </svg>
+                <span className="hidden sm:inline">Minimize</span>
               </button>
             )}
             <button
               onClick={onClose}
-              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-gray-800 hover:text-gray-900 transition"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-gray-100 text-gray-700 hover:bg-black hover:text-white transition text-xs tracking-widest uppercase font-medium"
               title="Close"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
+              <span className="hidden sm:inline">Close</span>
             </button>
           </div>
         </div>
