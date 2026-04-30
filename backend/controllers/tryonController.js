@@ -142,7 +142,8 @@ const startImageJob = async (req, res) => {
       if (productTitle) {
         try {
           const product = await productModel.findOne({
-            name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+            name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+            category: 'women'
           })
           
           if (product?.blurred_front_image_url) {
