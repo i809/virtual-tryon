@@ -135,14 +135,22 @@ const startImageJob = async (req, res) => {
     // For women products, override main_front_image in fit_result with blurred Cloudinary URL
     // WF3 reads main_front_image from fit_result.prompt_variables
     if (payload.blurred_garment_url && payload.category === 'women') {
+      console.log('[startImageJob] Women product detected, blurred_garment_url:', payload.blurred_garment_url)
+      console.log('[startImageJob] fit_result exists:', !!payload.fit_result)
+      console.log('[startImageJob] fit_result type:', typeof payload.fit_result)
       if (payload.fit_result) {
         if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+        const oldUrl = payload.fit_result.prompt_variables.main_front_image
         payload.fit_result.prompt_variables.main_front_image = payload.blurred_garment_url
+        console.log('[startImageJob] Overrode prompt_variables.main_front_image:')
+        console.log('[startImageJob]   OLD:', oldUrl)
+        console.log('[startImageJob]   NEW:', payload.fit_result.prompt_variables.main_front_image)
         if (payload.fit_result.main) {
           payload.fit_result.main.front_image = payload.blurred_garment_url
         }
       }
-      console.log('[startImageJob] Women product — overrode main_front_image with blurred URL:', payload.blurred_garment_url)
+    } else {
+      console.log('[startImageJob] Not women or no blurred URL. category:', payload.category, 'blurred_garment_url:', payload.blurred_garment_url)
     }
 
     if (payload.category) {
