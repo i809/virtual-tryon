@@ -2,6 +2,7 @@ import FormData from 'form-data'
 import fetch from 'node-fetch'
 import { query } from '../config/postgres.js'
 import userModel from '../models/userModel.js'
+import productModel from '../models/productModel.js'
 
 const N8N = (process.env.N8N_BASE_URL || '').replace(/\/tryon\/?$/, '')
 const N8N_TIMEOUT = 30000
@@ -132,25 +133,37 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    // For women products, override main_front_image in fit_result with blurred Cloudinary URL
+    // For women products, fetch blurred URL from MongoDB and override main_front_image
     // WF3 reads main_front_image from fit_result.prompt_variables
-    if (payload.blurred_garment_url && payload.category === 'women') {
-      console.log('[startImageJob] Women product detected, blurred_garment_url:', payload.blurred_garment_url)
-      console.log('[startImageJob] fit_result exists:', !!payload.fit_result)
-      console.log('[startImageJob] fit_result type:', typeof payload.fit_result)
-      if (payload.fit_result) {
-        if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
-        const oldUrl = payload.fit_result.prompt_variables.main_front_image
-        payload.fit_result.prompt_variables.main_front_image = payload.blurred_garment_url
-        console.log('[startImageJob] Overrode prompt_variables.main_front_image:')
-        console.log('[startImageJob]   OLD:', oldUrl)
-        console.log('[startImageJob]   NEW:', payload.fit_result.prompt_variables.main_front_image)
-        if (payload.fit_result.main) {
-          payload.fit_result.main.front_image = payload.blurred_garment_url
+    if (payload.category === 'women') {
+      const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
+      console.log('[startImageJob] Women product detected, searching MongoDB for:', productTitle)
+      
+      if (productTitle) {
+        try {
+          const product = await productModel.findOne({
+            name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+          })
+          
+          if (product?.blurred_front_image_url) {
+            if (payload.fit_result) {
+              if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+              const oldUrl = payload.fit_result.prompt_variables.main_front_image
+              payload.fit_result.prompt_variables.main_front_image = product.blurred_front_image_url
+              if (payload.fit_result.main) {
+                payload.fit_result.main.front_image = product.blurred_front_image_url
+              }
+              console.log('[startImageJob] Overrode main_front_image from MongoDB:')
+              console.log('[startImageJob]   OLD:', oldUrl)
+              console.log('[startImageJob]   NEW:', product.blurred_front_image_url)
+            }
+          } else {
+            console.log('[startImageJob] No blurred_front_image_url found in MongoDB for:', productTitle)
+          }
+        } catch (dbErr) {
+          console.error('[startImageJob] MongoDB query error:', dbErr.message)
         }
       }
-    } else {
-      console.log('[startImageJob] Not women or no blurred URL. category:', payload.category, 'blurred_garment_url:', payload.blurred_garment_url)
     }
 
     if (payload.category) {
