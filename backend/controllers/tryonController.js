@@ -1,5 +1,7 @@
 import FormData from 'form-data'
 import fetch from 'node-fetch'
+import fs from 'fs'
+import path from 'path'
 import { query } from '../config/postgres.js'
 import userModel from '../models/userModel.js'
 import productModel from '../models/productModel.js'
@@ -133,37 +135,65 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    // For women products, fetch blurred URL from MongoDB and override main_front_image
-    // WF3 reads main_front_image from fit_result.prompt_variables
+    // For women products, override main_front_image with blurred Cloudinary image
+    // Priority: 1) payload.blurred_garment_url (frontend), 2) cloudinary_images.json, 3) MongoDB
     if (payload.category === 'women') {
+      let blurredUrl = null
       const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
-      console.log('[startImageJob] Women product detected, searching MongoDB for:', productTitle)
-      
-      if (productTitle) {
+
+      // 1. Use frontend-provided blurred_garment_url
+      if (payload.blurred_garment_url) {
+        blurredUrl = payload.blurred_garment_url
+        console.log('[startImageJob] Using blurred_garment_url from frontend:', blurredUrl)
+      }
+
+      // 2. Fallback: read from cloudinary_images.json
+      if (!blurredUrl && productTitle) {
+        try {
+          const jsonPath = path.join(process.cwd(), '..', 'cloudinary_images.json')
+          const jsonData = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
+          const normalizedTitle = productTitle.toLowerCase().replace(/\s+/g, ' ').trim()
+          const match = jsonData.find(item =>
+            item.name.toLowerCase().replace(/\s+/g, ' ').trim() === normalizedTitle
+          )
+          if (match?.blurred_front_image_url) {
+            blurredUrl = match.blurred_front_image_url
+            console.log('[startImageJob] Matched from cloudinary_images.json:', blurredUrl)
+          }
+        } catch (jsonErr) {
+          console.error('[startImageJob] cloudinary_images.json read error:', jsonErr.message)
+        }
+      }
+
+      // 3. Last resort: MongoDB
+      if (!blurredUrl && productTitle) {
         try {
           const product = await productModel.findOne({
             name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
             category: 'women'
           })
-          
           if (product?.blurred_front_image_url) {
-            if (payload.fit_result) {
-              if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
-              const oldUrl = payload.fit_result.prompt_variables.main_front_image
-              payload.fit_result.prompt_variables.main_front_image = product.blurred_front_image_url
-              if (payload.fit_result.main) {
-                payload.fit_result.main.front_image = product.blurred_front_image_url
-              }
-              console.log('[startImageJob] Overrode main_front_image from MongoDB:')
-              console.log('[startImageJob]   OLD:', oldUrl)
-              console.log('[startImageJob]   NEW:', product.blurred_front_image_url)
-            }
-          } else {
-            console.log('[startImageJob] No blurred_front_image_url found in MongoDB for:', productTitle)
+            blurredUrl = product.blurred_front_image_url
+            console.log('[startImageJob] Matched from MongoDB:', blurredUrl)
           }
         } catch (dbErr) {
           console.error('[startImageJob] MongoDB query error:', dbErr.message)
         }
+      }
+
+      // Apply override
+      if (blurredUrl && payload.fit_result) {
+        if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+        const oldUrl = payload.fit_result.prompt_variables.main_front_image
+        payload.fit_result.prompt_variables.main_front_image = blurredUrl
+        if (payload.fit_result.main) {
+          payload.fit_result.main.front_image = blurredUrl
+        }
+        console.log('[startImageJob] Overrode main_front_image for women generation:')
+        console.log('[startImageJob]   OLD:', oldUrl)
+        console.log('[startImageJob]   NEW:', blurredUrl)
+      } else if (!blurredUrl) {
+        console.log('[startImageJob] WARNING: No blurred image found for women product:', productTitle)
       }
     }
 
