@@ -135,94 +135,98 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    // For women products, override main_front_image with the MongoDB value.
-    // MongoDB is the SOLE source — any frontend-provided or file-based URL is
-    // stripped before forwarding. If the product is missing or has no
-    // blurred_front_image_url, fail with 422 so n8n is never called with a
-    // stale or wrong garment reference.
-    //
-    // Lookup strategy (in order):
-    //   1. payload.product_id (Shopify numeric ID) — always present, most reliable
-    //   2. payload.fit_result.prompt_variables.product_title — regex on MongoDB name
-    if (payload.category === 'women') {
-      delete payload.blurred_garment_url
-      delete payload.blurred_companion_url
+    // MongoDB is the SOLE source for garment image URLs.
+    // Query by product_id, then inject URLs based on the product's category:
+    //   - women: single blurred_front_image_url (no companion)
+    //   - unisex/other: front_image + back_image
+    const productId = payload.product_id
+    let product = null
+    let lookupMethod = null
+    const rawCollection = productModel.collection
 
-      let product = null
-      let lookupMethod = null
-      const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
-      const productId = payload.product_id
-
-      // Use the raw MongoDB collection to bypass Mongoose schema strict mode.
-      // The schema only defines a subset of fields; the actual document has
-      // `id` (string) and `blurred_front_image_url` which the schema strips.
-      const rawCollection = productModel.collection
-
-      if (productId) {
+    if (productId) {
+      try {
+        product = await rawCollection.findOne({ id: productId })
+        if (product) lookupMethod = 'id_number'
+      } catch (dbErr) {
+        console.error('[startImageJob] MongoDB query error:', dbErr.message)
+      }
+      if (!product) {
         try {
-          product = await rawCollection.findOne({ id: productId, category: 'women' })
-          if (product) lookupMethod = 'id_number'
+          product = await rawCollection.findOne({ id: String(productId) })
+          if (product) lookupMethod = 'id_string'
         } catch (dbErr) {
-          console.error('[startImageJob] MongoDB raw query by id (number) error:', dbErr.message)
-        }
-        if (!product) {
-          const productIdStr = String(productId)
-          try {
-            product = await rawCollection.findOne({ id: productIdStr, category: 'women' })
-            if (product) lookupMethod = 'id_string'
-          } catch (dbErr) {
-            console.error('[startImageJob] MongoDB raw query by id (string) error:', dbErr.message)
-          }
+          console.error('[startImageJob] MongoDB query (string) error:', dbErr.message)
         }
       }
+    }
 
-      if (!product && productTitle) {
-        try {
-          product = await rawCollection.findOne({
-            name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
-            category: 'women'
-          })
-          if (product) lookupMethod = 'name_regex'
-        } catch (dbErr) {
-          console.error('[startImageJob] MongoDB raw query by name error:', dbErr.message)
-        }
-      }
+    if (!product) {
+      console.error('[startImageJob] FATAL: product not found in MongoDB. product_id:', productId)
+      return res.status(422).json({
+        success: false,
+        message: `Product not found in MongoDB. product_id=${productId}`
+      })
+    }
 
-      if (!product?.blurred_front_image_url) {
-        console.error('[startImageJob] FATAL: women product not found or no blurred_front_image_url in MongoDB. product_id:', productId, 'product_title:', productTitle)
+    const productCategory = product.category || 'unisex'
+
+    if (!payload.fit_result) payload.fit_result = {}
+    if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+    if (!payload.fit_result.main) payload.fit_result.main = {}
+    payload.fit_result.prompt_variables.product_title = product.name
+
+    if (productCategory === 'women') {
+      if (!product.blurred_front_image_url) {
+        console.error('[startImageJob] FATAL: women product has no blurred_front_image_url in MongoDB. product_id:', productId)
         return res.status(422).json({
           success: false,
-          message: `Women product not found in MongoDB. product_id=${productId}, product_title="${productTitle}". Update MongoDB or add the product.`
+          message: `Women product ${productId} has no blurred_front_image_url in MongoDB. Upload the blurred image to Cloudinary and update the product.`
         })
       }
+      const url = product.blurred_front_image_url
+      const isStale = /\/merfee\/blurred_women\/|\.jpg(\?|$)/.test(url)
+      if (isStale) console.error('[startImageJob] WARNING: stale URL in MongoDB:', url)
 
-      const resolvedUrl = product.blurred_front_image_url
-      const isStale = /\/merfee\/blurred_women\/|\.jpg(\?|$)/.test(resolvedUrl)
-      if (isStale) {
-        console.error('[startImageJob] WARNING: MongoDB returned a STALE URL. Did you forget to update it?', resolvedUrl)
-      }
+      payload.fit_result.prompt_variables.main_front_image = url
+      payload.fit_result.main.front_image = url
 
-      if (!payload.fit_result) payload.fit_result = {}
-      if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
-      payload.fit_result.prompt_variables.product_title = product.name
-      const oldUrl = payload.fit_result.prompt_variables.main_front_image
-      payload.fit_result.prompt_variables.main_front_image = resolvedUrl
-      if (payload.fit_result.main) {
-        payload.fit_result.main.front_image = resolvedUrl
-      }
+      // Strip companion — women have no companion garment
+      delete payload.companion_id
+      delete payload.blurred_garment_url
+      delete payload.blurred_companion_url
+      delete payload.fit_result.prompt_variables.companion_title
+      delete payload.fit_result.prompt_variables.companion_fabric
+      delete payload.fit_result.companion_name
+      delete payload.fit_result.companion_size
 
-      console.log('[startImageJob] women garment URL from MongoDB (sole source):')
+      console.log('[startImageJob] WOMEN single URL from MongoDB:')
       console.log('[startImageJob]   PRODUCT:  ', product.name)
-      console.log('[startImageJob]   SHOPIFY_ID:', product.shopify_id)
-      console.log('[startImageJob]   OLD:      ', oldUrl)
-      console.log('[startImageJob]   NEW:      ', resolvedUrl)
+      console.log('[startImageJob]   SHOPIFY_ID:', productId)
+      console.log('[startImageJob]   URL:      ', url)
       console.log('[startImageJob]   STALE:    ', isStale)
-      console.log('[startImageJob]   LOOKUP:   ', lookupMethod)
+    } else {
+      if (!product.front_image || !product.back_image) {
+        console.error('[startImageJob] FATAL: non-women product missing front_image/back_image in MongoDB. product_id:', productId)
+        return res.status(422).json({
+          success: false,
+          message: `Non-women product ${productId} missing front_image or back_image in MongoDB.`
+        })
+      }
+      payload.fit_result.prompt_variables.front_image = product.front_image
+      payload.fit_result.prompt_variables.back_image = product.back_image
+      payload.fit_result.main.front_image = product.front_image
+      payload.fit_result.main.back_image = product.back_image
+
+      console.log('[startImageJob] NON-WOMEN front+back from MongoDB:')
+      console.log('[startImageJob]   PRODUCT:  ', product.name)
+      console.log('[startImageJob]   SHOPIFY_ID:', productId)
+      console.log('[startImageJob]   FRONT:    ', product.front_image)
+      console.log('[startImageJob]   BACK:     ', product.back_image)
     }
 
-    if (payload.category) {
-      console.log('[startImageJob] category:', payload.category)
-    }
+    console.log('[startImageJob]   LOOKUP:   ', lookupMethod)
+    console.log('[startImageJob]   CATEGORY: ', productCategory)
 
     console.log('[startImageJob] Forwarding to n8n:', `${N8N}/tryon/start-image`)
     const n8nRes = await fetchWithTimeout(`${N8N}/tryon/start-image`, {
