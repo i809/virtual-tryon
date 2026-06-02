@@ -159,19 +159,19 @@ const startImageJob = async (req, res) => {
       const rawCollection = productModel.collection
 
       if (productId) {
-        const productIdStr = String(productId)
         try {
-          product = await rawCollection.findOne({ id: productIdStr, category: 'women' })
-          if (product) lookupMethod = 'id_string'
+          product = await rawCollection.findOne({ id: productId, category: 'women' })
+          if (product) lookupMethod = 'id_number'
         } catch (dbErr) {
-          console.error('[startImageJob] MongoDB raw query by id error:', dbErr.message)
+          console.error('[startImageJob] MongoDB raw query by id (number) error:', dbErr.message)
         }
         if (!product) {
+          const productIdStr = String(productId)
           try {
-            product = await rawCollection.findOne({ id: productId, category: 'women' })
-            if (product) lookupMethod = 'id_number'
+            product = await rawCollection.findOne({ id: productIdStr, category: 'women' })
+            if (product) lookupMethod = 'id_string'
           } catch (dbErr) {
-            console.error('[startImageJob] MongoDB raw query by id (number) error:', dbErr.message)
+            console.error('[startImageJob] MongoDB raw query by id (string) error:', dbErr.message)
           }
         }
       }
