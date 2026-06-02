@@ -135,20 +135,23 @@ const startImageJob = async (req, res) => {
     const shopifyCustomerId = await getUserCustomerId(req.userId)
     const payload = { ...req.body, shopify_customer_id: shopifyCustomerId }
 
-    // For women products, the garment URL comes from MongoDB ONLY.
-    // Single source of truth: products.blurred_front_image_url.
-    // All other sources (frontend blurred_garment_url, JSON files) are stripped.
+    // For women products, override main_front_image with the MongoDB value.
+    // MongoDB is the SOLE source — any frontend-provided or file-based URL is
+    // stripped before forwarding. If the product is missing or has no
+    // blurred_front_image_url, fail with 422 so n8n is never called with a
+    // stale or wrong garment reference.
     if (payload.category === 'women') {
-      // 0. Defensive: strip any other source so MongoDB is the only authority
       delete payload.blurred_garment_url
       delete payload.blurred_companion_url
 
       const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
       if (!productTitle) {
-        return res.status(422).json({ success: false, message: 'No product_title in payload' })
+        return res.status(422).json({
+          success: false,
+          message: 'No product_title in payload fit_result.prompt_variables'
+        })
       }
 
-      // 1. MongoDB lookup (sole source)
       let product = null
       try {
         product = await productModel.findOne({
@@ -161,6 +164,7 @@ const startImageJob = async (req, res) => {
       }
 
       if (!product?.blurred_front_image_url) {
+        console.error('[startImageJob] FATAL: women product not found or no blurred_front_image_url in MongoDB:', productTitle)
         return res.status(422).json({
           success: false,
           message: `Women product "${productTitle}" not found or has no blurred_front_image_url in MongoDB.`
@@ -173,20 +177,19 @@ const startImageJob = async (req, res) => {
         console.error('[startImageJob] WARNING: MongoDB returned a STALE URL. Did you forget to update it?', resolvedUrl)
       }
 
-      // 2. Override all known slots and guarantee a single garment image reaches fal.ai
       if (!payload.fit_result) payload.fit_result = {}
       if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
       const oldUrl = payload.fit_result.prompt_variables.main_front_image
       payload.fit_result.prompt_variables.main_front_image = resolvedUrl
-      if (payload.fit_result.main) payload.fit_result.main.front_image = resolvedUrl
-      payload.image_urls = [resolvedUrl]
+      if (payload.fit_result.main) {
+        payload.fit_result.main.front_image = resolvedUrl
+      }
 
       console.log('[startImageJob] women garment URL from MongoDB (sole source):')
       console.log('[startImageJob]   PRODUCT:', productTitle)
       console.log('[startImageJob]   OLD:    ', oldUrl)
       console.log('[startImageJob]   NEW:    ', resolvedUrl)
       console.log('[startImageJob]   STALE:  ', isStale)
-      console.log('[startImageJob]   image_urls:', JSON.stringify(payload.image_urls))
     }
 
     if (payload.category) {

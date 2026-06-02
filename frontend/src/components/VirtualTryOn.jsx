@@ -551,7 +551,9 @@ const VirtualTryOn = ({ product, onClose, onMinimize, isMinimized }) => {
         face_url: wf1.face_url,
         body_url: wf1.body_url,
         fit_result: fitWithMeta,
-        category: isWomenProduct ? 'women' : 'unisex'
+        category: isWomenProduct ? 'women' : 'unisex',
+        blurred_garment_url: product.blurred_front_image_url || null,
+        blurred_companion_url: companionProduct?.blurred_front_image_url || null
       };
 
       const wf3 = await fetchWithRetry(`${API_BASE}/start-image`, {
