@@ -153,24 +153,38 @@ const startImageJob = async (req, res) => {
       const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
       const productId = payload.product_id
 
+      // Use the raw MongoDB collection to bypass Mongoose schema strict mode.
+      // The schema only defines a subset of fields; the actual document has
+      // `id` (string) and `blurred_front_image_url` which the schema strips.
+      const rawCollection = productModel.collection
+
       if (productId) {
+        const productIdStr = String(productId)
         try {
-          product = await productModel.findOne({ shopify_id: productId, category: 'women' })
-          if (product) lookupMethod = 'shopify_id'
+          product = await rawCollection.findOne({ id: productIdStr, category: 'women' })
+          if (product) lookupMethod = 'id_string'
         } catch (dbErr) {
-          console.error('[startImageJob] MongoDB query by shopify_id error:', dbErr.message)
+          console.error('[startImageJob] MongoDB raw query by id error:', dbErr.message)
+        }
+        if (!product) {
+          try {
+            product = await rawCollection.findOne({ id: productId, category: 'women' })
+            if (product) lookupMethod = 'id_number'
+          } catch (dbErr) {
+            console.error('[startImageJob] MongoDB raw query by id (number) error:', dbErr.message)
+          }
         }
       }
 
       if (!product && productTitle) {
         try {
-          product = await productModel.findOne({
+          product = await rawCollection.findOne({
             name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
             category: 'women'
           })
           if (product) lookupMethod = 'name_regex'
         } catch (dbErr) {
-          console.error('[startImageJob] MongoDB query by name error:', dbErr.message)
+          console.error('[startImageJob] MongoDB raw query by name error:', dbErr.message)
         }
       }
 
