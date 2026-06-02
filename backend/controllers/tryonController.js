@@ -140,34 +140,45 @@ const startImageJob = async (req, res) => {
     // stripped before forwarding. If the product is missing or has no
     // blurred_front_image_url, fail with 422 so n8n is never called with a
     // stale or wrong garment reference.
+    //
+    // Lookup strategy (in order):
+    //   1. payload.product_id (Shopify numeric ID) — always present, most reliable
+    //   2. payload.fit_result.prompt_variables.product_title — regex on MongoDB name
     if (payload.category === 'women') {
       delete payload.blurred_garment_url
       delete payload.blurred_companion_url
 
+      let product = null
+      let lookupMethod = null
       const productTitle = payload.fit_result?.prompt_variables?.product_title || ''
-      if (!productTitle) {
-        return res.status(422).json({
-          success: false,
-          message: 'No product_title in payload fit_result.prompt_variables'
-        })
+      const productId = payload.product_id
+
+      if (productId) {
+        try {
+          product = await productModel.findOne({ shopify_id: productId, category: 'women' })
+          if (product) lookupMethod = 'shopify_id'
+        } catch (dbErr) {
+          console.error('[startImageJob] MongoDB query by shopify_id error:', dbErr.message)
+        }
       }
 
-      let product = null
-      try {
-        product = await productModel.findOne({
-          name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
-          category: 'women'
-        })
-      } catch (dbErr) {
-        console.error('[startImageJob] MongoDB query error:', dbErr.message)
-        return res.status(502).json({ success: false, message: 'MongoDB query failed: ' + dbErr.message })
+      if (!product && productTitle) {
+        try {
+          product = await productModel.findOne({
+            name: { $regex: new RegExp(`^${productTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+            category: 'women'
+          })
+          if (product) lookupMethod = 'name_regex'
+        } catch (dbErr) {
+          console.error('[startImageJob] MongoDB query by name error:', dbErr.message)
+        }
       }
 
       if (!product?.blurred_front_image_url) {
-        console.error('[startImageJob] FATAL: women product not found or no blurred_front_image_url in MongoDB:', productTitle)
+        console.error('[startImageJob] FATAL: women product not found or no blurred_front_image_url in MongoDB. product_id:', productId, 'product_title:', productTitle)
         return res.status(422).json({
           success: false,
-          message: `Women product "${productTitle}" not found or has no blurred_front_image_url in MongoDB.`
+          message: `Women product not found in MongoDB. product_id=${productId}, product_title="${productTitle}". Update MongoDB or add the product.`
         })
       }
 
@@ -179,6 +190,7 @@ const startImageJob = async (req, res) => {
 
       if (!payload.fit_result) payload.fit_result = {}
       if (!payload.fit_result.prompt_variables) payload.fit_result.prompt_variables = {}
+      payload.fit_result.prompt_variables.product_title = product.name
       const oldUrl = payload.fit_result.prompt_variables.main_front_image
       payload.fit_result.prompt_variables.main_front_image = resolvedUrl
       if (payload.fit_result.main) {
@@ -186,10 +198,12 @@ const startImageJob = async (req, res) => {
       }
 
       console.log('[startImageJob] women garment URL from MongoDB (sole source):')
-      console.log('[startImageJob]   PRODUCT:', productTitle)
-      console.log('[startImageJob]   OLD:    ', oldUrl)
-      console.log('[startImageJob]   NEW:    ', resolvedUrl)
-      console.log('[startImageJob]   STALE:  ', isStale)
+      console.log('[startImageJob]   PRODUCT:  ', product.name)
+      console.log('[startImageJob]   SHOPIFY_ID:', product.shopify_id)
+      console.log('[startImageJob]   OLD:      ', oldUrl)
+      console.log('[startImageJob]   NEW:      ', resolvedUrl)
+      console.log('[startImageJob]   STALE:    ', isStale)
+      console.log('[startImageJob]   LOOKUP:   ', lookupMethod)
     }
 
     if (payload.category) {
