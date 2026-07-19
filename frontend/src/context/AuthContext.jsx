@@ -5,6 +5,32 @@ import { toast } from 'react-toastify'
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ''
 axios.defaults.baseURL = BACKEND_URL
 
+// Retry a request on transient network failures (e.g. cold backend start).
+// Non-network errors (validation, auth) are thrown immediately so the UI can show the real message.
+const withRetry = async (fn, attempts = 2, baseDelay = 800) => {
+  let lastErr
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      lastErr = e
+      const isNetwork = !e?.response || e?.code === 'ERR_NETWORK' || e?.message === 'Network Error'
+      if (!isNetwork) throw e
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, baseDelay * (i + 1)))
+    }
+  }
+  throw lastErr
+}
+
+// Surface the real failure reason instead of a generic "Connection error".
+const describeError = (err) => {
+  if (err?.response?.data?.message) return err.response.data.message
+  if (err?.code === 'ERR_NETWORK' || err?.message === 'Network Error' || err?.message?.includes('fetch')) {
+    return 'Cannot reach the server (network blocked or offline). Check your connection or that the API host is reachable.'
+  }
+  return err?.message || 'Connection error. Please try again.'
+}
+
 const AuthContext = createContext()
 
 export const useAuth = () => useContext(AuthContext)
@@ -13,6 +39,11 @@ const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token') || null)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // Self-wake: warm the backend on app load so the first real request isn't blocked by a cold start.
+    axios.get('/').catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (token) {
@@ -42,7 +73,7 @@ const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const res = await axios.post('/api/user/login', { email, password })
+      const res = await withRetry(() => axios.post('/api/user/login', { email, password }))
       if (res.data.success) {
         setToken(res.data.token)
         setUser(res.data.user)
@@ -52,15 +83,15 @@ const AuthProvider = ({ children }) => {
       }
       toast.error(res.data.message)
       return false
-    } catch {
-      toast.error('Connection error. Please try again.')
+    } catch (err) {
+      toast.error(describeError(err))
       return false
     }
   }
 
   const register = async (name, email, password) => {
     try {
-      const res = await axios.post('/api/user/register', { name, email, password })
+      const res = await withRetry(() => axios.post('/api/user/register', { name, email, password }))
       if (res.data.success) {
         setToken(res.data.token)
         setUser(res.data.user)
@@ -70,8 +101,8 @@ const AuthProvider = ({ children }) => {
       }
       toast.error(res.data.message)
       return false
-    } catch {
-      toast.error('Connection error. Please try again.')
+    } catch (err) {
+      toast.error(describeError(err))
       return false
     }
   }
