@@ -1,4 +1,4 @@
-const TARGET = 'https://merfeedemo-production-7d13.up.railway.app'
+const TARGET = 'https://your-backend-url.example.com'
 
 export default {
   async fetch(request) {
