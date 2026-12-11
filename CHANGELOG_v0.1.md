@@ -1,4 +1,7 @@
 # Merfee VTON — Changelog v0.1
+
+> **Historical.** This records the legacy n8n + fal.ai/Kling pipeline. The current design is in [`v2/`](v2/README.md).
+
 ## Implementation Status & Current State
 
 ---

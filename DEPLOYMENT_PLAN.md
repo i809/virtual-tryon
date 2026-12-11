@@ -1,5 +1,7 @@
 # Merfee Deployment Plan (Domain-Free)
 
+> **Historical.** This describes the legacy deployment. The current design is in [`v2/`](v2/README.md).
+
 ## Architecture
 
 ```

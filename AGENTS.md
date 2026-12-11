@@ -1,5 +1,10 @@
 # AGENTS.md
 
+> **Legacy app.** This file documents the current n8n + fal.ai pipeline. The
+> replacement platform is specified in [`v2/`](v2/README.md); read `v2/AGENTS.md`
+> before writing new try-on code. Do not extend the legacy pipeline unless the
+> task explicitly targets it.
+
 ## Project Overview
 
 **Merfee** — Premium fashion showcase with AI Virtual Try-On.
@@ -17,7 +22,7 @@
 | backend | `backend/` | Express, Mongoose, Cloudinary | `server.js` |
 | shopify-tryon | `shopify-tryon/` | Vanilla JS modal for Shopify | `merfee-tryon.js` |
 
-Root scripts use `concurrently`. `admin` referenced in root `package.json` but directory does not exist.
+Root scripts use `concurrently`. The `admin/` directory exists and is part of the root dev script; root `install-all`/`dev` assume it.
 
 ---
 

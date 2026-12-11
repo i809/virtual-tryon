@@ -1,5 +1,7 @@
 # Merfee AI Virtual Try-On — Project Documentation
 
+> **Historical.** This describes the legacy n8n + fal.ai/Kling pipeline. The current design is in [`../v2/README.md`](../v2/README.md).
+
 ## Quick Start
 
 ```bash

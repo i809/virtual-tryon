@@ -1,4 +1,7 @@
 # Merfee AI Virtual Try-On — Pipeline Architecture
+
+> **Historical.** This describes the legacy n8n + fal.ai/Kling pipeline. The current design is in [`v2/`](v2/README.md).
+
 ## Execution Order, Request Flow, and Speed Optimisation
 
 ---

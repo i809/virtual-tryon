@@ -1,0 +1,15 @@
+{
+  "name": "merfee-v2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "evals"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "test:rules": "npm -w @merfee/job-state test"
+  }
+}
