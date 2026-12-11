@@ -140,15 +140,20 @@ def _first_output(server, history_entry: dict) -> tuple[bytes, dict]:
     return server.fetch(item), item
 
 
-def run_image(server, **kwargs) -> tuple[bytes, dict]:
-    graph = build_image_graph(**kwargs)
+def run_graph(server, graph: dict, timeout: int = 900) -> tuple[bytes, dict]:
+    """Queue one already-assembled graph and return its first saved output.
+
+    Used by the Colab notebook to patch loader nodes (GGUF) without duplicating
+    the graph builder.
+    """
     prompt_id = server.queue_prompt(graph)
-    history = server.wait(prompt_id)
+    history = server.wait(prompt_id, timeout=timeout)
     return _first_output(server, history)
+
+
+def run_image(server, **kwargs) -> tuple[bytes, dict]:
+    return run_graph(server, build_image_graph(**kwargs))
 
 
 def run_video(server, **kwargs) -> tuple[bytes, dict]:
-    graph = build_video_graph(**kwargs)
-    prompt_id = server.queue_prompt(graph)
-    history = server.wait(prompt_id, timeout=1800)
-    return _first_output(server, history)
+    return run_graph(server, build_video_graph(**kwargs), timeout=1800)
