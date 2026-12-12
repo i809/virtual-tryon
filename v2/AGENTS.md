@@ -13,11 +13,8 @@ changing behaviour — the decision may already be recorded, with reasons.
 - `v2/` is the authoritative specification for the new platform.
 - All paths in this file and the v2 docs are relative to `v2/`, the project root
   for the new codebase (`DECISIONS.md` D31).
-- The code that exists at the repository root (`frontend/`, `backend/`,
-  `shopify-tryon/`, `workflows/`) is the **legacy** system. Do not extend it
-  unless a task explicitly says so. `workflows/` (n8n) is out of the generation
-  path in v2.
-- `admin/` exists at the root. Ignore older documents that claim otherwise.
+- The legacy v1 application is **not on this branch**; it lives on `main` in git
+  history. Do not resurrect it here without an explicit instruction.
 
 ---
 

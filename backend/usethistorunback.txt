@@ -1,2 +1,0 @@
-fuser -k 4000/tcp 2>/dev/null
-cd backend && npm run server

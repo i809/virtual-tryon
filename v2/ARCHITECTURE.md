@@ -1,7 +1,7 @@
 # Architecture — Merfee VTON v2
 
-Status: design of record. Supersedes the n8n / fal.ai pipeline described in
-`../merfee_pipeline.md` and `../DEPLOYMENT_PLAN.md` (both now historical).
+Status: design of record. Supersedes the legacy n8n / fal.ai pipeline, which was
+removed from this branch and remains on `main` in git history.
 
 All paths in this document are relative to `v2/`, the project root for the v2
 codebase (`DECISIONS.md` D31).
@@ -96,7 +96,7 @@ Two consumers of the same API:
 The embed core and the in-house React modal must share one client library
 (`@merfee/tryon-client`): job creation, upload, polling, error surfaces. The
 current repo has two divergent implementations
-(`frontend/src/components/VirtualTryOn.jsx` and `shopify-tryon/merfee-tryon.js`)
+(the legacy React modal and the Shopify widget)
 and that divergence is the main source of drift. v2 collapses them.
 
 Storefront never holds a secret. It receives a short-lived, scoped shopper token
@@ -288,9 +288,8 @@ volume justifies it; none changes the interfaces above.
 | Public R2 objects | Private bucket + signed URLs | Privacy |
 | Single-tenant assumptions in schema (`shopify_customer_id` as PK) | `brand_id` + internal job ids | Multi-brand fleet, even though deployments are separate |
 
-Historical documents kept for reference but not authoritative:
-`../merfee_pipeline.md`, `../DEPLOYMENT_PLAN.md`, `../CHANGELOG_v0.1.md`,
-`../docs/PROJECT.md`.
+The legacy application and its documents were removed from this branch; they
+remain on `main` in git history for provenance.
 
 ---
 

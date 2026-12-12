@@ -26,7 +26,7 @@ GET  /healthz
 - Forward-only state machine and plan rules from `@merfee/job-state`.
 - Idempotent job creation and video trigger; quota consumption in the same
   transaction; evented refunds.
-- Local catalogue from `collection_merfee/` via `@merfee/catalog`.
+- Local catalogue from `v2/catalog/collection_merfee/` via `@merfee/catalog`.
 - `FixtureCompute` completes a dispatched job in-process by calling the same
   result handler the HTTP callback uses.
 

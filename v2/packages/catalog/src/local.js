@@ -1,5 +1,5 @@
 /**
- * Local catalogue for development: `collection_merfee/` on disk.
+ * Local catalogue for development: `v2/catalog/collection_merfee/` on disk.
  *
  * `list`/`get` are async so other providers can be I/O-bound; `match` is sync
  * because plan decisions are pure and run over an in-memory index.

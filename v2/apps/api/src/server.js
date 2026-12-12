@@ -11,7 +11,6 @@ import { log } from './log.js';
 import { ensureBrand, runMigrations } from './migrate.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(HERE, '../../../..');
 
 const config = loadConfig();
 
@@ -26,7 +25,7 @@ await runMigrations(pool);
 await ensureBrand(pool, config);
 
 const catalog = new LocalCatalog({
-  directory: config.CATALOG_DIR ?? path.join(REPO_ROOT, 'collection_merfee'),
+  directory: config.CATALOG_DIR ?? path.resolve(HERE, '../../../catalog/collection_merfee'),
   brandId: config.BRAND_ID
 });
 

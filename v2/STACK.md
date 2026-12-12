@@ -164,7 +164,7 @@ type Product = {
 
 | Adapter | Used for | Source |
 |---|---|---|
-| `LocalProvider` | Development | `collection_merfee/` + `ShopContext.jsx` (60 products) |
+| `LocalProvider` | Development | `v2/catalog/collection_merfee/` (product JSON + images) |
 | `ShopifyProvider` | Brand deployments | Shopify Admin GraphQL API |
 | `FeedProvider` | Any other site | JSON/CSV sync into MongoDB |
 

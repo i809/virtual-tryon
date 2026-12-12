@@ -416,10 +416,11 @@ jobs on the next cleanup pass, and is a hard delete of the objects.
 
 ---
 
-## 5. Migration from the current schema
+## 5. Migration from the legacy schema
 
-Current tables (`backend/schema.sql`): `users`, `image_jobs`, `video_jobs`,
-`precomputed`, `system_config`.
+The legacy app (on `main`) used five Postgres tables: `users`, `image_jobs`,
+`video_jobs`, `precomputed`, `system_config`. They are the migration reference;
+the v2 schema is the target.
 
 | Current | v2 | Migration |
 |---|---|---|

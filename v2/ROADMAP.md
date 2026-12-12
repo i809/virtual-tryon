@@ -15,22 +15,18 @@ there is a place to record eval results.
 
 | Work | Detail |
 |---|---|
-| Untrack and rotate secrets | Seven env files; see `SECURITY.md` §6 |
-| Make R2 private | Signed URLs only; verify unsigned access returns 403 |
-| Authenticate n8n | Webhooks require a shared secret until they are retired |
-| Fix quota accounting | `images_used`/`videos_used` currently never increment; `system_config` limits ignored |
 | Eval harness skeleton | `evals/` with the `rules` suite and one GPU fixture |
 | Golden set v0 | 5 consented cases stored privately (not in git) with a consent record per image |
-| Mark historical docs | `merfee_pipeline.md`, `DEPLOYMENT_PLAN.md`, `CHANGELOG_v0.1.md`, `docs/PROJECT.md` |
+
+Legacy-app safety items (secret rotation, R2 privacy, n8n auth, quota accounting)
+belong to `main`, where that app lives, and are not repeated here. The v1 tree is
+already absent from this branch.
 
 **Acceptance**
 - [ ] No secret is present in tracked files; CI secret scan enabled
-- [ ] Unsigned R2 object URL returns 403
-- [ ] n8n webhook without the secret returns 401
-- [ ] Creating a job increments usage exactly once; exceeding the limit returns 402
 - [ ] `npm -w evals test rules` passes
 - [ ] Every golden-set image has a consent record and a private storage key
-- [x] Historical documents carry a one-line banner pointing at `v2/`
+- [x] The v1 tree is absent from this branch
 
 **Stop:** no GPU work, no new UI.
 
@@ -231,13 +227,13 @@ documentation alone.
 | Docs | This set brought current; `AGENTS.md` at repo root points at `v2/` |
 | Runbooks | One per alert in `OBSERVABILITY.md` §5 |
 | Release checklist | Licence check, eval regression, smoke test, canary, fleet |
-| Removal | `backend/vercel.json`, dead n8n paths, duplicate widget code |
+| Removal | Already done: the v1 tree is gone from this branch (`DECISIONS.md` D30) |
 
 **Acceptance**
-- [ ] `AGENTS.md` at the repository root no longer describes a non-existent layout
+- [x] `AGENTS.md` at the repository root points at `v2/` and describes nothing stale
 - [ ] Every alert has a runbook with a first query and a safe action
 - [ ] A release from a clean clone passes licence check, rules suite, smoke test
-- [ ] The old pipeline code is either removed or clearly marked non-runnable
+- [x] The old pipeline code is removed from this branch
 - [ ] No file in `v2/` contradicts an entry in `DECISIONS.md`
 
 **Stop:** done.

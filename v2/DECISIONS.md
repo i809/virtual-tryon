@@ -85,16 +85,17 @@ v2 depends on it.
 
 ### D12 — One shared client library for the React modal and the embed widget
 **Status:** DECIDED · 2026-12-06
-The current repo has two divergent implementations (`VirtualTryOn.jsx`,
-`shopify-tryon/merfee-tryon.js`); v2 collapses them into
+The legacy repo had two divergent implementations (the React modal and the
+Shopify widget); v2 collapses them into
 `packages/tryon-client` + a Shadow-DOM shell.
 
 ### D13 — Frontend on Vercel, backend on Railway
 **Status:** DECIDED · 2026-12-06
 Vercel suits the static storefront and edge config; Railway suits a long-running
 Express service with a PG pool and a worker.
-**Consequence:** `backend/vercel.json` is removed; `frontend/vercel.json` gets a
-real SPA fallback instead of the current identity rewrite.
+**Consequence:** the legacy backend Vercel config is gone with v1; the
+storefront's own `vercel.json` gets a real SPA fallback instead of an identity
+rewrite.
 
 ---
 
@@ -200,7 +201,7 @@ behaviour is a config row plus an eval run, not a code deploy.
 
 ### D27 — Local catalogue for development, adapter interface for any site
 **Status:** DECIDED · 2026-12-06
-`LocalProvider` for `collection_merfee`, `ShopifyProvider` for brand
+`LocalProvider` for `v2/catalog/collection_merfee`, `ShopifyProvider` for brand
 deployments, `FeedProvider` for custom sites. Pipeline consumes one normalised
 shape.
 
@@ -211,14 +212,14 @@ fleet and version drift. Same instrumentation, different aggregation.
 
 ### D29 — Secrets are untracked, rotated, and scanned
 **Status:** DECIDED · 2026-12-06
-Seven env files are currently tracked in git. Phase 0 includes untracking,
-rotating every value, and adding a CI secret scan.
+The legacy app tracked seven env files; they are removed from this branch but
+remain in history. Rotate every value and keep a CI secret scan.
 
-### D30 — Old pipeline documents are marked historical
-**Status:** DECIDED · 2026-12-06
-`merfee_pipeline.md`, `DEPLOYMENT_PLAN.md`, `CHANGELOG_v0.1.md`, `docs/PROJECT.md`
-describe the n8n/Kling pipeline. They stay in the repo for provenance and are
-labelled historical; `v2/` is authoritative.
+### D30 — Legacy documents and code leave the v2 branch
+**Status:** DECIDED · 2026-12-12 (supersedes "mark historical")
+The v1 application, its documents and its tracked build artifacts were removed
+from the v2 branch. They remain on `main` in git history. `v2/` is the only tree
+on this branch, and the local catalogue moved to `v2/catalog/collection_merfee`.
 
 ### D31 — `v2/` is the project root for the new codebase
 **Status:** DECIDED · 2026-12-08

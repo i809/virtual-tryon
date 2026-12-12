@@ -52,7 +52,7 @@ storage:
 
 catalog:
   source: local               # local | shopify | feed
-  path: collection_merfee
+  path: catalog/collection_merfee   # relative to v2/
 
 models:
   image: qwen-image-edit-2511
@@ -146,8 +146,7 @@ database, and nothing else.
 
 - Storefront: SPA build, `apps/storefront/vercel.json` with a real SPA fallback
   (`{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}`). The legacy
-  `frontend/vercel.json` identity rewrite is removed in Phase 8 and is not
-  carried into v2.
+  storefront config is gone with v1 (D30) and is not carried into v2.
 - Embed: `v1/tryon.js` published to a versioned CDN path. The file name includes
   the major version, so an old embed keeps working.
 - Runtime config: because Vite bakes env at build time, brand values are injected

@@ -88,11 +88,5 @@ credit. `GPU_MODE=modal` requires `modal token new` and the secrets listed in
 
 ## Historical documents
 
-These describe the previous pipeline. They are kept for provenance and are **not**
-authoritative:
-
-- `../merfee_pipeline.md`
-- `../DEPLOYMENT_PLAN.md`
-- `../CHANGELOG_v0.1.md`
-- `../docs/PROJECT.md`
-- `../workflows/` (n8n definitions)
+The v1 application and its documents were removed from this branch. They remain
+on `main` in git history and are **not** authoritative for v2.

@@ -118,9 +118,9 @@ job.
 
 ## 6. Secrets
 
-Current state: seven env files are tracked in git — `admin/.env`, `backend.env`,
-`backend/.env`, `backend/backend.env`, `frontend.env`, `frontend/.env`,
-`frontend/.env.example`. Treat every value in them as compromised.
+The legacy app (on `main`, not this branch) tracked seven env files. They are
+removed here but remain in git history: treat every value in them as
+compromised.
 
 Required actions before the first deploy (tracked as Phase 0 acceptance):
 

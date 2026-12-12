@@ -11,7 +11,6 @@ import { log } from './log.js';
 import { sleep } from './util.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(HERE, '../../../..');
 
 const config = loadConfig();
 
@@ -23,7 +22,7 @@ if (config.GPU_MODE === 'modal') {
 
 const pool = createPool(config.DATABASE_URL);
 const catalog = new LocalCatalog({
-  directory: config.CATALOG_DIR ?? path.join(REPO_ROOT, 'collection_merfee'),
+  directory: config.CATALOG_DIR ?? path.resolve(HERE, '../../../catalog/collection_merfee'),
   brandId: config.BRAND_ID
 });
 const service = createJobsService({ pool, catalog, brandId: config.BRAND_ID });
