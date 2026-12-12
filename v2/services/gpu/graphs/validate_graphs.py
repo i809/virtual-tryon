@@ -1,9 +1,13 @@
-"""Validate the ComfyUI API-format graph templates.
+"""Validate the ComfyUI graph files in this directory.
 
     python3 graphs/validate_graphs.py
 
-Checks structural integrity only (node references, link shape, required
-placeholders). It does not need ComfyUI or a GPU.
+Two formats live here:
+  - API format ({"<id>": {"class_type": ..., "inputs": ...}}) used by pipeline.py
+  - UI format  ({"nodes": [...], "links": [...]}) loaded by the ComfyUI canvas
+
+Checks are structural only (node references, link shape, required placeholders).
+No ComfyUI and no GPU needed.
 """
 
 from __future__ import annotations
@@ -22,9 +26,8 @@ REQUIRED_PLACEHOLDERS = {
 }
 
 
-def validate(path: pathlib.Path) -> int:
-    graph = json.loads(path.read_text(encoding="utf-8"))
-    assert isinstance(graph, dict) and graph, f"{path.name}: graph must be a non-empty object"
+def validate_api(path: pathlib.Path, graph: dict) -> int:
+    assert graph, f"{path.name}: graph must be a non-empty object"
     ids = set(graph)
     links = 0
     for node_id, node in graph.items():
@@ -46,8 +49,36 @@ def validate(path: pathlib.Path) -> int:
     text = path.read_text(encoding="utf-8")
     for placeholder in REQUIRED_PLACEHOLDERS.get(path.name, ()):
         assert placeholder in text, f"{path.name}: missing placeholder {placeholder}"
-    print(f"PASS {path.name}: {len(graph)} nodes, {links} links")
+    print(f"PASS {path.name} (API): {len(graph)} nodes, {links} links")
     return len(graph)
+
+
+def validate_ui(path: pathlib.Path, workflow: dict) -> int:
+    nodes = workflow.get("nodes") or []
+    links = workflow.get("links") or []
+    assert nodes, f"{path.name}: UI workflow has no nodes"
+    by_id = {node["id"]: node for node in nodes}
+    for link in links:
+        link_id, from_node, from_slot, to_node, to_slot = link[:5]
+        assert from_node in by_id, f"{path.name}: link {link_id} from missing node {from_node}"
+        assert to_node in by_id, f"{path.name}: link {link_id} to missing node {to_node}"
+        source = by_id[from_node]["outputs"][from_slot]
+        assert link_id in (source.get("links") or []), (
+            f"{path.name}: link {link_id} not listed on {from_node}[{from_slot}]"
+        )
+        target = by_id[to_node]["inputs"][to_slot]
+        assert target.get("link") == link_id, (
+            f"{path.name}: link {link_id} not wired to {to_node}.{target.get('name')}"
+        )
+    print(f"PASS {path.name} (UI): {len(nodes)} nodes, {len(links)} links")
+    return len(nodes)
+
+
+def validate(path: pathlib.Path) -> int:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and "nodes" in data and "links" in data:
+        return validate_ui(path, data)
+    return validate_api(path, data)
 
 
 def main() -> int:

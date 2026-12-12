@@ -20,9 +20,10 @@ pipeline.py             graph assembly (pure) + one-job execution
 app.py                  Modal app: ComfyWorker.image / .video, weight download
 smoke.py                GPU smoke test with inline fixture bytes
 graphs/
-├── image_edit.json     Qwen-Image-Edit-2511 + try-on LoRA
-├── video_wan5b.json    Wan 2.2 TI2V-5B
-└── validate_graphs.py  structural check, no GPU needed
+├── image_edit.json      Qwen-Image-Edit-2511 + try-on LoRA (API format)
+├── video_wan5b.json     Wan 2.2 TI2V-5B (API format)
+├── wan5b_colab_ui.json  Wan 5B for the ComfyUI UI, GGUF loaders, T4 settings
+└── validate_graphs.py   structural check, no GPU needed
 ```
 
 ---
